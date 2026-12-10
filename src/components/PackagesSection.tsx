@@ -5,6 +5,7 @@ import { usePacotes } from '@/hooks/useOptimizedData';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from './ui/skeleton';
+import { stripHtml } from '@/utils/textUtils';
 
 const PackagesSection = () => {
   const { data: pacotesData, isLoading } = usePacotes(true);
@@ -44,7 +45,7 @@ const PackagesSection = () => {
         id: index + 1,
         slug: pacote.slug || '',
         title: pacote.nome,
-        description: pacote.descricao || '',
+        description: stripHtml(pacote.descricao || ''),
         price: `R$ ${pacote.preco.toFixed(2)}`,
         duration: pacote.duracao,
         people: `${pacote.pessoas} pessoas`,

@@ -10,6 +10,23 @@ import Placeholder from '@tiptap/extension-placeholder';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TOOLBAR_BUTTONS, TOOLBAR_ACTIONS, HISTORY_BUTTONS } from './toolbarConfig';
+import { decodeEscapedHtmlIfPresent, hasHtmlTags, hasKnownHtmlTags } from '@/utils/textUtils';
+import { sanitizeHtml } from '@/utils/htmlSanitizer';
+
+const normalizeEditorContent = (value: string): string => {
+  if (!value) return '';
+  const decoded = decodeEscapedHtmlIfPresent(value);
+  if (hasHtmlTags(decoded)) return decoded;
+  const escapeHtml = (str: string) =>
+    str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  return decoded
+    .split(/\n+/)
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join('');
+};
 
 interface RichTextEditorProps {
   value: string;
@@ -18,6 +35,8 @@ interface RichTextEditorProps {
 }
 
 const RichTextEditorComponent = ({ value, onChange, placeholder }: RichTextEditorProps) => {
+  const editorRef = React.useRef<ReturnType<typeof useEditor>>(null);
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -43,7 +62,7 @@ const RichTextEditorComponent = ({ value, onChange, placeholder }: RichTextEdito
         placeholder: placeholder || 'Escreva o conteúdo do post...',
       }),
     ],
-    content: value,
+    content: normalizeEditorContent(value),
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
     },
@@ -51,8 +70,31 @@ const RichTextEditorComponent = ({ value, onChange, placeholder }: RichTextEdito
       attributes: {
         class: 'prose prose-sm max-w-none focus:outline-none min-h-[300px] p-4',
       },
+      handlePaste: (view, event) => {
+        if (view.state.selection.$from.parent.type.name === 'codeBlock') {
+          return false;
+        }
+        const plainText = event.clipboardData?.getData('text/plain') || '';
+        if (plainText && hasKnownHtmlTags(plainText)) {
+          event.preventDefault();
+          const cleanHtml = sanitizeHtml(plainText);
+          editorRef.current?.chain().focus().insertContent(cleanHtml).run();
+          return true;
+        }
+        return false;
+      },
     },
   });
+
+  editorRef.current = editor;
+
+  React.useEffect(() => {
+    if (!editor || editor.isFocused) return;
+    const normalized = normalizeEditorContent(value);
+    if (normalized !== editor.getHTML()) {
+      editor.commands.setContent(normalized, { emitUpdate: false });
+    }
+  }, [editor, value]);
 
   if (!editor) {
     return null;

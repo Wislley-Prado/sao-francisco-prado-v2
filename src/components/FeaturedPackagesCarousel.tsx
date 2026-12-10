@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import { stripHtml } from '@/utils/textUtils';
 
 interface FeaturedPackage {
   id: number;
@@ -124,7 +125,7 @@ const FeaturedPackagesCarousel = ({ packages }: FeaturedPackagesCarouselProps) =
 
                     <CardContent className="p-5">
                       <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                        {pkg.description}
+                        {stripHtml(pkg.description)}
                       </p>
 
                       {/* Info Grid */}

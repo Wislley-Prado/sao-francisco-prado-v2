@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import FeaturedPackagesCarousel from '@/components/FeaturedPackagesCarousel';
 import Footer from '@/components/Footer';
 import { getOptimizedUrl } from '@/lib/imageUtils';
+import { stripHtml } from '@/utils/textUtils';
 
 interface PacoteImage {
   id: string;
@@ -121,7 +122,7 @@ const PackagesIndex = () => {
             id: index + 1,
             slug: pacote.slug,
             title: pacote.nome,
-            description: pacote.descricao || '',
+            description: stripHtml(pacote.descricao || ''),
             rawPrice: pacote.preco,
             price: `R$ ${pacote.preco.toFixed(2).replace('.', ',')}`,
             parcelasQtd,

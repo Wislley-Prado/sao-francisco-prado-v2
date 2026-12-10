@@ -10,6 +10,7 @@ import Footer from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from 'react-i18next';
 import { getOptimizedUrl } from '@/lib/imageUtils';
+import { stripHtml } from '@/utils/textUtils';
 
 import { usePacotes, PacoteWithImages } from '@/hooks/useOptimizedData';
 
@@ -107,7 +108,7 @@ const PackagesIndexDynamic = () => {
               {pacotes.map((pacote) => {
                 const Icon = getTipoIcon(pacote.tipo);
                 const nome = (isEn && pacote.nome_en) ? pacote.nome_en : pacote.nome;
-                const descricao = (isEn && pacote.descricao_en) ? pacote.descricao_en : pacote.descricao;
+                const descricao = stripHtml((isEn && pacote.descricao_en) ? pacote.descricao_en : pacote.descricao);
 
                 return (
                   <Card key={pacote.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group">

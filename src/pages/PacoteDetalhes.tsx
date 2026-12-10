@@ -39,6 +39,8 @@ import { usePacoteBySlug } from '@/hooks/useOptimizedData';
 import { ShareButtons } from '@/components/ShareButtons';
 import { SITE_CONFIG } from '@/lib/constants';
 import { useTranslation } from 'react-i18next';
+import { sanitizeHtml } from '@/utils/htmlSanitizer';
+import { decodeEscapedHtmlIfPresent, hasHtmlTags, stripHtml } from '@/utils/textUtils';
 
 const PacoteDetalhes = () => {
   const { t, i18n } = useTranslation();
@@ -96,6 +98,15 @@ const PacoteDetalhes = () => {
 
   const nome = (isEn && pacote?.nome_en) ? pacote.nome_en : pacote?.nome || '';
   const descricao = (isEn && pacote?.descricao_en) ? pacote.descricao_en : pacote?.descricao || '';
+  const normalizedDescricao = useMemo(() => decodeEscapedHtmlIfPresent(descricao), [descricao]);
+  const plainDescricao = useMemo(() => stripHtml(normalizedDescricao), [normalizedDescricao]);
+  const sanitizedDescricao = useMemo(() => {
+    if (!normalizedDescricao || !hasHtmlTags(normalizedDescricao)) return '';
+    const sanitized = sanitizeHtml(normalizedDescricao);
+    const hasMedia = /<(img|iframe)\b/i.test(sanitized);
+    if (!plainDescricao && !hasMedia) return '';
+    return sanitized;
+  }, [normalizedDescricao, plainDescricao]);
 
   // Registra visualização automaticamente quando o pacote for carregado
   useEffect(() => {
@@ -268,9 +279,9 @@ const PacoteDetalhes = () => {
     <>
       <Helmet>
         <title>{nome} | Pacote de Pesca - PradoAqui</title>
-        <meta name="description" content={descricao?.substring(0, 160) || `Pacote ${nome}. ${pacote.duracao} para ${pacote.pessoas} pessoas.`} />
+        <meta name="description" content={plainDescricao ? plainDescricao.substring(0, 160) : `Pacote ${nome}. ${pacote.duracao} para ${pacote.pessoas} pessoas.`} />
         <meta property="og:title" content={`${nome} | PradoAqui`} />
-        <meta property="og:description" content={descricao?.substring(0, 160) || `Pacote de pesca: ${pacote.duracao}`} />
+        <meta property="og:description" content={plainDescricao ? plainDescricao.substring(0, 160) : `Pacote de pesca: ${pacote.duracao}`} />
         <meta property="og:image" content={heroImage} />
         <meta property="og:url" content={pageUrl} />
         <meta name="twitter:card" content="summary_large_image" />
@@ -409,9 +420,16 @@ const PacoteDetalhes = () => {
                 <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
                   {t('labels.aboutPackage', 'Sobre este pacote')}
                 </h2>
-                <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed whitespace-pre-line text-base">
-                  {descricao}
-                </div>
+                {sanitizedDescricao ? (
+                  <div
+                    className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed text-base prose-headings:text-foreground prose-strong:text-foreground prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:my-1 prose-a:text-primary hover:prose-a:text-primary/80"
+                    dangerouslySetInnerHTML={{ __html: sanitizedDescricao }}
+                  />
+                ) : plainDescricao ? (
+                  <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed whitespace-pre-line text-base">
+                    {descricao}
+                  </div>
+                ) : null}
 
                 {/* Destaques / Características se houver */}
                 {pacote.caracteristicas && pacote.caracteristicas.length > 0 && (
