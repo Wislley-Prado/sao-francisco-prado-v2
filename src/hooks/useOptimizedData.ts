@@ -207,6 +207,15 @@ export interface PropriedadeVenda {
 
 // ============= PROPRIEDADES VENDA =============
 
+const PUBLIC_QUERY_OPTIONS = {
+  staleTime: 60 * 1000,
+  cacheTime: 5 * 60 * 1000,
+  refetchOnWindowFocus: false,
+  refetchOnReconnect: true,
+  refetchOnMount: true,
+  retry: 1,
+} as const;
+
 export const usePropriedadesVenda = (onlyActive = true) => {
   return useQuery(
     ['propriedades_venda', onlyActive ? 'active' : 'all'],
@@ -233,26 +242,21 @@ export const usePropriedadesVenda = (onlyActive = true) => {
         caracteristicas: p.caracteristicas || []
       }));
     },
-    {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
-    }
+    PUBLIC_QUERY_OPTIONS
   );
 };
 
 export const usePropriedadeVendaBySlug = (slug: string | undefined) => {
-  const { data: propriedades } = usePropriedadesVenda(false);
+  const queryClient = useQueryClient();
 
   return useQuery(
     ['propriedade_venda', slug],
     async () => {
-      // First check if we already have it from the list
-      if (propriedades) {
-        const found = propriedades.find(p => p.slug === slug);
+      const cachedList =
+        queryClient.getQueryData<PropriedadeVenda[]>(['propriedades_venda', 'active']) ||
+        queryClient.getQueryData<PropriedadeVenda[]>(['propriedades_venda', 'all']);
+      if (cachedList) {
+        const found = cachedList.find(p => p.slug === slug);
         if (found) return found;
       }
 
@@ -276,12 +280,7 @@ export const usePropriedadeVendaBySlug = (slug: string | undefined) => {
     },
     {
       enabled: !!slug,
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
+      ...PUBLIC_QUERY_OPTIONS,
     }
   );
 };
@@ -353,26 +352,21 @@ export const useRanchos = (onlyAvailable = true) => {
           })),
       }));
     },
-    {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
-    }
+    PUBLIC_QUERY_OPTIONS
   );
 };
 
 export const useRanchoBySlug = (slug: string | undefined) => {
-  const { data: ranchos } = useRanchos(false);
+  const queryClient = useQueryClient();
 
   return useQuery(
     ['rancho', slug],
     async () => {
-      // First check if we already have it from the list
-      if (ranchos) {
-        const found = ranchos.find(r => r.slug === slug);
+      const cachedList =
+        queryClient.getQueryData<RanchoWithImages[]>(['ranchos', 'active']) ||
+        queryClient.getQueryData<RanchoWithImages[]>(['ranchos', 'all']);
+      if (cachedList) {
+        const found = cachedList.find(r => r.slug === slug);
         if (found) return found;
       }
 
@@ -436,12 +430,7 @@ export const useRanchoBySlug = (slug: string | undefined) => {
     },
     {
       enabled: !!slug,
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
+      ...PUBLIC_QUERY_OPTIONS,
     }
   );
 };
@@ -513,26 +502,21 @@ export const usePacotes = (onlyActive = true) => {
           })),
       }));
     },
-    {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
-    }
+    PUBLIC_QUERY_OPTIONS
   );
 };
 
 export const usePacoteBySlug = (slug: string | undefined) => {
-  const { data: pacotes } = usePacotes(false);
+  const queryClient = useQueryClient();
 
   return useQuery(
     ['pacote', slug],
     async () => {
-      // First check if we already have it from the list
-      if (pacotes) {
-        const found = pacotes.find(p => p.slug === slug);
+      const cachedList =
+        queryClient.getQueryData<PacoteWithImages[]>(['pacotes', 'active']) ||
+        queryClient.getQueryData<PacoteWithImages[]>(['pacotes', 'all']);
+      if (cachedList) {
+        const found = cachedList.find(p => p.slug === slug);
         if (found) return found;
       }
 
@@ -596,12 +580,7 @@ export const usePacoteBySlug = (slug: string | undefined) => {
     },
     {
       enabled: !!slug,
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
+      ...PUBLIC_QUERY_OPTIONS,
     }
   );
 };
@@ -625,14 +604,7 @@ export const useAllAnuncios = () => {
       if (error) throw error;
       return data || [];
     },
-    {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
-    }
+    PUBLIC_QUERY_OPTIONS
   );
 };
 
@@ -674,14 +646,7 @@ export const useBlogPosts = (limit?: number) => {
       if (error) throw error;
       return data || [];
     },
-    {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
-    }
+    PUBLIC_QUERY_OPTIONS
   );
 };
 
@@ -701,12 +666,7 @@ export const useBlogPostBySlug = (slug: string | undefined) => {
     },
     {
       enabled: !!slug,
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
+      ...PUBLIC_QUERY_OPTIONS,
     }
   );
 };
@@ -736,11 +696,7 @@ export const useDepoimentos = () => {
       }));
     },
     {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
+      ...PUBLIC_QUERY_OPTIONS,
       retry: 2,
     }
   );
@@ -772,14 +728,7 @@ export const useFAQs = (pacoteId?: string, ranchoId?: string) => {
       if (error) throw error;
       return data || [];
     },
-    {
-      staleTime: 0,
-      cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
-      refetchOnReconnect: true,
-      refetchOnMount: true,
-      retry: 1,
-    }
+    PUBLIC_QUERY_OPTIONS
   );
 };
 
@@ -811,9 +760,9 @@ export const useSiteSettings = (isAdmin = false) => {
 
     ),
     {
-      staleTime: 0,
+      staleTime: isAdmin ? 0 : 60 * 1000,
       cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
+      refetchOnWindowFocus: isAdmin,
       refetchOnReconnect: true,
       refetchOnMount: true,
       retry: 1,

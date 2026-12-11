@@ -64,9 +64,17 @@ export const useSupabaseRealtime = () => {
             case 'site_settings_public':
               invalidateAll();
               break;
+            case 'faqs':
+              queryClient.invalidateQueries({ queryKey: ['faqs'] });
+              queryClient.invalidateQueries({ queryKey: ['admin-faqs'] });
+              break;
+            case 'avaliacoes':
+              queryClient.invalidateQueries({ queryKey: ['avaliacoes'] });
+              queryClient.invalidateQueries({ queryKey: ['rancho-estatisticas'] });
+              break;
             default:
-              // Para qualquer outra tabela (agenda, reservas, usuarios, avaliacoes, faqs, etc.)
-              queryClient.invalidateQueries();
+              // Ignora tabelas de escrita/analytics (pacote_analytics, rancho_analytics, etc.)
+              // para evitar rajadas de refetch desnecessárias a cada visualização de página.
               break;
           }
         }

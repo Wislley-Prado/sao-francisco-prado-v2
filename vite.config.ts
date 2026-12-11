@@ -73,8 +73,8 @@ export default defineConfig(({ mode }) => ({
     nativeCompression(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'inline',
-      selfDestroying: true, // Desregistra Service Worker antigo sem precache invasivo de 5MB
+      injectRegister: false,
+      selfDestroying: true, // Gera sw.js autodestrutivo apenas para remover SW antigo sem registrar novamente no index.html
       devOptions: {
         enabled: false,
         suppressWarnings: true,

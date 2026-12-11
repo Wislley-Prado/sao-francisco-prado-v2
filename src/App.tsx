@@ -80,9 +80,9 @@ const NotFound = lazyWithRetry(() => import("./pages/NotFound"));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 0, // Dados sempre atualizados em tempo real
+      staleTime: 60 * 1000, // Cache em memória por 1 min (Realtime invalida imediatamente se houver mudança no banco)
       cacheTime: 5 * 60 * 1000,
-      refetchOnWindowFocus: true,
+      refetchOnWindowFocus: false,
       refetchOnReconnect: true,
       refetchOnMount: true,
       retry: 1,
