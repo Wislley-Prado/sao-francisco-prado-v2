@@ -638,18 +638,12 @@ const PacoteDetalhes = () => {
 
         {/* Depoimentos de Clientes (Seção Inferior) */}
         <div className="mt-16 pt-12 border-t border-border">
-          <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-bold mb-3">
-              {t('labels.testimonialsTitle', 'O Que Nossos Clientes Dizem')}
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-sm md:text-base">
-              {t('labels.testimonialsSub', 'Experiências reais de quem já viveu momentos inesquecíveis')}
-            </p>
-          </div>
           <PackageTestimonials
             pacoteId={pacote.id}
             tipoPacote={pacote.tipo as 'pescaria' | 'completo' | 'personalizado'}
             maxItems={4}
+            title={t('labels.testimonialsTitle', 'O Que Nossos Clientes Dizem')}
+            subtitle={t('labels.testimonialsSub', 'Experiências reais de quem já viveu momentos inesquecíveis')}
           />
         </div>
       </main>

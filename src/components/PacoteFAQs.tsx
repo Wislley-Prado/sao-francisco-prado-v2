@@ -65,19 +65,30 @@ export const PacoteFAQs = ({ pacoteId, showTitle = false, className = '' }: Paco
 
   const fetchFaqs = async () => {
     try {
-      let query = supabase
+      if (pacoteId) {
+        const { data: packageFaqs, error: packageError } = await supabase
+          .from("faqs")
+          .select("id, pergunta, resposta, ativo, ordem, pacote_id, rancho_id, created_at")
+          .eq("ativo", true)
+          .eq("pacote_id", pacoteId)
+          .order("ordem", { ascending: true });
+
+        if (packageError) throw packageError;
+
+        // Se o pacote possui FAQs próprias, exibe apenas elas para não misturar perguntas globais
+        if (packageFaqs && packageFaqs.length > 0) {
+          setFaqs(packageFaqs);
+          return;
+        }
+      }
+
+      const { data, error } = await supabase
         .from("faqs")
         .select("id, pergunta, resposta, ativo, ordem, pacote_id, rancho_id, created_at")
         .eq("ativo", true)
+        .is("rancho_id", null)
+        .is("pacote_id", null)
         .order("ordem", { ascending: true });
-
-      if (pacoteId) {
-        query = query.or(`pacote_id.eq.${pacoteId},and(rancho_id.is.null,pacote_id.is.null)`);
-      } else {
-        query = query.is("rancho_id", null).is("pacote_id", null);
-      }
-
-      const { data, error } = await query;
 
       if (error) throw error;
       setFaqs(data || []);

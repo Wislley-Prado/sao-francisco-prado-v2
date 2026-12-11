@@ -3,26 +3,19 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Star, Quote } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 interface PackageTestimonialsProps {
   pacoteId?: string;
   tipoPacote?: 'pescaria' | 'completo' | 'personalizado';
   maxItems?: number;
+  title?: string;
+  subtitle?: string;
+  showHeader?: boolean;
 }
 
-const TestimonialCard = ({ depoimento, index }: { depoimento: { rating: number; depoimento: string; foto_url?: string; nome: string; cargo?: string }; index: number }) => {
-  const { ref, isVisible } = useScrollReveal({ threshold: 0.2 });
-
+const TestimonialCard = ({ depoimento }: { depoimento: { rating: number; depoimento: string; foto_url?: string | null; nome: string; cargo?: string | null } }) => {
   return (
-    <div
-      ref={ref}
-      className={`transition-all duration-700 ${isVisible
-          ? 'opacity-100 translate-y-0'
-          : 'opacity-0 translate-y-8'
-        }`}
-      style={{ transitionDelay: `${index * 150}ms` }}
-    >
+    <div>
       <Card
         className="relative overflow-hidden border-border/50 bg-card/50 backdrop-blur-sm hover:shadow-2xl transition-all duration-300 h-full hover:scale-[1.02]"
       >
@@ -78,16 +71,17 @@ const TestimonialCard = ({ depoimento, index }: { depoimento: { rating: number; 
 export const PackageTestimonials = ({
   pacoteId,
   tipoPacote,
-  maxItems = 4
+  maxItems = 4,
+  title = 'O que dizem nossos clientes',
+  subtitle = 'Experiências reais de quem já viveu essa aventura',
+  showHeader = true,
 }: PackageTestimonialsProps) => {
-  const { ref: titleRef, isVisible: titleVisible } = useScrollReveal({ threshold: 0.5 });
-
   const { data: depoimentos, isLoading } = useQuery({
-    queryKey: ['depoimentos-pacote', pacoteId, tipoPacote],
+    queryKey: ['depoimentos-pacote', pacoteId, tipoPacote, maxItems],
     queryFn: async () => {
       let query = supabase
         .from('depoimentos')
-        .select('id, nome, cargo, foto_url, depoimento, rating, ativo, ordem, pacote_id, rancho_id, created_at')
+        .select('id, nome, cargo, foto_url, depoimento, rating, tipo_pacote, ativo, ordem, pacote_id, created_at')
         .eq('ativo', true)
         .order('ordem', { ascending: true })
         .order('created_at', { ascending: false });
@@ -100,10 +94,22 @@ export const PackageTestimonials = ({
         query = query.is('pacote_id', null).is('tipo_pacote', null);
       }
 
-      const { data, error } = await query.limit(maxItems);
+      const { data, error } = await query;
 
       if (error) throw error;
-      return data || [];
+      const list = data || [];
+
+      // Prioriza depoimentos específicos deste pacote antes dos gerais
+      if (pacoteId) {
+        list.sort((a, b) => {
+          const aMatch = a.pacote_id === pacoteId ? 0 : 1;
+          const bMatch = b.pacote_id === pacoteId ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+          return (a.ordem ?? 0) - (b.ordem ?? 0);
+        });
+      }
+
+      return list.slice(0, maxItems);
     },
   });
 
@@ -126,29 +132,24 @@ export const PackageTestimonials = ({
   }
 
   return (
-    <section className="py-16 bg-muted/30">
-      <div className="container max-w-7xl mx-auto px-4">
-        <div
-          ref={titleRef}
-          className={`text-center mb-12 transition-all duration-700 ${titleVisible
-              ? 'opacity-100 translate-y-0'
-              : 'opacity-0 translate-y-4'
-            }`}
-        >
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-3">
-            O que dizem nossos clientes
-          </h2>
-          <p className="text-muted-foreground text-lg">
-            Experiências reais de quem já viveu essa aventura
-          </p>
-        </div>
+    <section className="py-12 bg-muted/30 rounded-2xl">
+      <div className="container max-w-7xl mx-auto px-4 sm:px-6">
+        {showHeader && (
+          <div className="text-center mb-10">
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-3">
+              {title}
+            </h2>
+            <p className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto">
+              {subtitle}
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {depoimentos.map((depoimento, index) => (
+          {depoimentos.map((depoimento) => (
             <TestimonialCard
               key={depoimento.id}
               depoimento={depoimento}
-              index={index}
             />
           ))}
         </div>

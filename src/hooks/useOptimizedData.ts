@@ -719,7 +719,7 @@ export const useDepoimentos = () => {
     async () => {
       const { data, error } = await supabase
         .from('depoimentos')
-        .select('id, nome, cargo, foto_url, depoimento, rating, ativo, ordem, pacote_id, rancho_id, created_at')
+        .select('id, nome, cargo, foto_url, depoimento, rating, tipo_pacote, ativo, ordem, pacote_id, created_at')
         .eq('ativo', true)
         .order('ordem', { ascending: true });
 
@@ -911,7 +911,7 @@ export const useAdminDepoimentos = () => {
     async () => {
       const { data, error } = await supabase
         .from('depoimentos')
-        .select('id, nome, cargo, foto_url, depoimento, rating, ordem, ativo, pacote_id, rancho_id, created_at')
+        .select('id, nome, cargo, foto_url, depoimento, rating, tipo_pacote, ordem, ativo, pacote_id, created_at')
         .order('ordem', { ascending: true });
       if (error) throw error;
       return data || [];
