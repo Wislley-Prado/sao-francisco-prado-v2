@@ -415,41 +415,25 @@ const PacoteDetalhes = () => {
             </div>
 
             {/* Sobre este pacote */}
-            <Card className="border shadow-sm">
-              <CardContent className="p-6 sm:p-8">
-                <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
-                  {t('labels.aboutPackage', 'Sobre este pacote')}
-                </h2>
-                {sanitizedDescricao ? (
-                  <div
-                    className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed text-base prose-headings:text-foreground prose-strong:text-foreground prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:my-1 prose-a:text-primary hover:prose-a:text-primary/80"
-                    dangerouslySetInnerHTML={{ __html: sanitizedDescricao }}
-                  />
-                ) : plainDescricao ? (
-                  <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed whitespace-pre-line text-base">
-                    {descricao}
-                  </div>
-                ) : null}
-
-                {/* Destaques / Características se houver */}
-                {pacote.caracteristicas && pacote.caracteristicas.length > 0 && (
-                  <div className="mt-8 pt-6 border-t border-border">
-                    <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-primary" />
-                      Destaques da experiência
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {pacote.caracteristicas.map((carac, index) => (
-                        <div key={index} className="flex items-start gap-2.5 p-3 rounded-lg bg-muted/40 text-sm">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 flex-shrink-0" />
-                          <span className="text-foreground">{carac}</span>
-                        </div>
-                      ))}
+            {(sanitizedDescricao || plainDescricao) && (
+              <Card className="border shadow-sm">
+                <CardContent className="p-6 sm:p-8">
+                  <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-4">
+                    {t('labels.aboutPackage', 'Sobre este pacote')}
+                  </h2>
+                  {sanitizedDescricao ? (
+                    <div
+                      className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed text-base prose-headings:text-foreground prose-strong:text-foreground prose-p:my-3 prose-ul:my-3 prose-ol:my-3 prose-li:my-1 prose-a:text-primary hover:prose-a:text-primary/80"
+                      dangerouslySetInnerHTML={{ __html: sanitizedDescricao }}
+                    />
+                  ) : (
+                    <div className="prose prose-neutral dark:prose-invert max-w-none text-muted-foreground leading-relaxed whitespace-pre-line text-base">
+                      {descricao}
                     </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
+                  )}
+                </CardContent>
+              </Card>
+            )}
 
             {/* O que está incluído */}
             {pacote.inclusos && pacote.inclusos.length > 0 && (
@@ -605,15 +589,6 @@ const PacoteDetalhes = () => {
                 <PacoteFAQs pacoteId={pacote.id} showTitle={false} />
               </CardContent>
             </Card>
-
-            {/* Compartilhamento */}
-            <div className="pt-2">
-              <ShareButtons
-                titulo={nome}
-                url={pageUrl}
-                descricao={isEn ? `Package ${pacote.duracao} for ${pacote.pessoas} guests` : `Pacote ${pacote.duracao} para ${pacote.pessoas} pessoas`}
-              />
-            </div>
           </div>
 
           {/* Coluna Lateral (Sticky no Desktop, Primeira no Mobile) - Preço e Reserva */}
@@ -644,6 +619,15 @@ const PacoteDetalhes = () => {
             maxItems={4}
             title={t('labels.testimonialsTitle', 'O Que Nossos Clientes Dizem')}
             subtitle={t('labels.testimonialsSub', 'Experiências reais de quem já viveu momentos inesquecíveis')}
+          />
+        </div>
+
+        {/* Compartilhamento (Última seção da página) */}
+        <div className="mt-12 pt-8 border-t border-border">
+          <ShareButtons
+            titulo={nome}
+            url={pageUrl}
+            descricao={isEn ? `Package ${pacote.duracao} for ${pacote.pessoas} guests` : `Pacote ${pacote.duracao} para ${pacote.pessoas} pessoas`}
           />
         </div>
       </main>
