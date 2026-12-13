@@ -30,6 +30,7 @@ import { usePacoteAnalytics, dispararPixel } from '@/hooks/usePacoteAnalytics';
 import { PacoteFAQs } from '@/components/PacoteFAQs';
 import { PackagePricing } from '@/components/packages/PackagePricing';
 import { PackageTestimonials } from '@/components/packages/PackageTestimonials';
+import { SuggestedPackagesSection } from '@/components/packages/SuggestedPackagesSection';
 import { ImageGallery } from '@/components/ImageGallery';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -621,6 +622,9 @@ const PacoteDetalhes = () => {
             subtitle={t('labels.testimonialsSub', 'Experiências reais de quem já viveu momentos inesquecíveis')}
           />
         </div>
+
+        {/* Outras Ofertas de Pacotes (se houver mais pacotes ativos) */}
+        <SuggestedPackagesSection currentPacoteId={pacote.id} />
 
         {/* Compartilhamento (Última seção da página) */}
         <div className="mt-12 pt-8 border-t border-border">
