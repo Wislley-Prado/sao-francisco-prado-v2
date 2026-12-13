@@ -6,6 +6,7 @@ import { Plus, TrendingUp, RefreshCw } from 'lucide-react';
 import { PacoteTable } from '@/components/admin/pacote/PacoteTable';
 import { PacoteStats } from '@/components/admin/pacote/PacoteStats';
 import { PacoteFilters } from '@/components/admin/pacote/PacoteFilters';
+import { PackageFeaturesConfigModal } from '@/components/admin/pacote/PackageFeaturesConfigModal';
 import { useAdminPacotes, useInvalidateCache } from '@/hooks/useOptimizedData';
 import { toast } from 'sonner';
 
@@ -93,7 +94,8 @@ const AdminPacotes = () => {
             Gerencie os pacotes de pescaria oferecidos
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <PackageFeaturesConfigModal />
           <Button variant="outline" onClick={handleRefresh}>
             <RefreshCw className="w-4 h-4 mr-2" />
             Atualizar
