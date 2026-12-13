@@ -9,7 +9,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from 'react-i18next';
-import { getOptimizedUrl } from '@/lib/imageUtils';
+import { PackageCardImage } from '@/components/packages/PackageCardImage';
 import { stripHtml } from '@/utils/textUtils';
 
 import { usePacotes, PacoteWithImages } from '@/hooks/useOptimizedData';
@@ -112,46 +112,30 @@ const PackagesIndexDynamic = () => {
 
                 return (
                   <Card key={pacote.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group">
-                    {/* Imagem */}
-                    <div className="relative h-64 overflow-hidden">
-                      <img
-                        src={getOptimizedUrl(getMainImage(pacote), 800)}
-                        alt={nome}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                        onError={(e) => {
-                          const original = getMainImage(pacote);
-                          if (e.currentTarget.src !== original) {
-                            e.currentTarget.src = original;
-                          }
-                        }}
-                      />
-
-                      {/* Badges */}
-                      <div className="absolute top-4 left-4 flex gap-2">
-                        {pacote.popular && (
-                          <Badge className="gap-1">
-                            <Sparkles className="h-3 w-3" />
-                            {t('labels.popular')}
-                          </Badge>
-                        )}
-                        {pacote.destaque && (
-                          <Badge variant="secondary">{t('labels.featured')}</Badge>
-                        )}
-                      </div>
-
-                      {/* Rating */}
-                      <div className="absolute top-4 right-4 bg-black/60 backdrop-blur-sm text-white px-3 py-1 rounded-full flex items-center gap-1">
-                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                        <span className="font-medium">{pacote.rating.toFixed(1)}</span>
-                      </div>
-                    </div>
+                    {/* Imagem completa sem cortes e sem tags por cima */}
+                    <PackageCardImage src={getMainImage(pacote)} alt={nome} width={800} />
 
                     <CardContent className="p-6 space-y-4">
-                      {/* Título e Tipo */}
+                      {/* Título, Badges e Rating */}
                       <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <Icon className="h-5 w-5 text-primary" />
-                          <Badge variant="outline" className="capitalize">{pacote.tipo}</Badge>
+                        <div className="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <Icon className="h-5 w-5 text-primary" />
+                            <Badge variant="outline" className="capitalize">{pacote.tipo}</Badge>
+                            {pacote.popular && (
+                              <Badge className="gap-1">
+                                <Sparkles className="h-3 w-3" />
+                                {t('labels.popular')}
+                              </Badge>
+                            )}
+                            {pacote.destaque && (
+                              <Badge variant="secondary">{t('labels.featured')}</Badge>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1 text-sm font-medium text-foreground">
+                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                            <span>{pacote.rating.toFixed(1)}</span>
+                          </div>
                         </div>
                         <h3 className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
                           {nome}

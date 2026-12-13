@@ -9,7 +9,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import FeaturedPackagesCarousel from '@/components/FeaturedPackagesCarousel';
 import Footer from '@/components/Footer';
-import { getOptimizedUrl } from '@/lib/imageUtils';
+import { PackageCardImage } from '@/components/packages/PackageCardImage';
 import { stripHtml } from '@/utils/textUtils';
 
 interface PacoteImage {
@@ -226,49 +226,27 @@ const PackagesIndex = () => {
                 return (
                   <Card
                     key={pkg.id}
-                    className={`relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 ${pkg.popular
+                    className={`group relative overflow-hidden transition-all duration-300 hover:shadow-2xl hover:-translate-y-2 ${pkg.popular
                       ? 'ring-2 ring-sunset-orange shadow-xl scale-105'
                       : 'hover:shadow-lg'
                       }`}
                   >
-                    {/* Badge */}
-                    <div className="absolute top-4 right-4 z-10">
-                      <Badge className={`${pkg.badgeColor} text-white`}>
-                        {pkg.badge}
-                      </Badge>
-                    </div>
-
                     {/* Image Header */}
                     <CardHeader className="p-0">
-                      <div className="h-48 relative overflow-hidden">
-                        <img
-                          src={getOptimizedUrl(pkg.image, 800)}
-                          alt={pkg.title}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                          onError={(e) => {
-                            console.log('Erro ao carregar imagem:', pkg.image);
-                            const original = pkg.image;
-                            if (e.currentTarget.src !== original) {
-                              e.currentTarget.src = original;
-                            } else {
-                              e.currentTarget.style.display = 'none';
-                              e.currentTarget.parentElement!.classList.add('bg-gradient-to-br', 'from-rio-blue', 'to-water-green');
-                            }
-                          }}
-                        />
-                        <div className="absolute inset-0 bg-black bg-opacity-20"></div>
-                        <div className="absolute bottom-4 left-4 text-white">
-                          <div className="flex items-center space-x-1 mb-2">
-                            <Star className="h-4 w-4 fill-current text-yellow-400" />
-                            <span className="text-sm font-medium">{pkg.rating}</span>
-                          </div>
-                          <CardTitle className="text-2xl font-bold">{pkg.title}</CardTitle>
-                        </div>
-                      </div>
+                      <PackageCardImage src={pkg.image} alt={pkg.title} width={800} />
                     </CardHeader>
 
                     <CardContent className="p-6">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <Badge className={`${pkg.badgeColor} text-white`}>
+                          {pkg.badge}
+                        </Badge>
+                        <div className="flex items-center gap-1 text-sm font-medium text-gray-900">
+                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                          <span>{pkg.rating}</span>
+                        </div>
+                      </div>
+                      <CardTitle className="text-2xl font-bold mb-2 text-gray-900">{pkg.title}</CardTitle>
                       <p className="text-gray-600 mb-4 line-clamp-2">{pkg.description}</p>
 
                       {/* Badge de Vagas */}

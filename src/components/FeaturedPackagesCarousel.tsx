@@ -12,7 +12,7 @@ import {
   CarouselPrevious,
 } from '@/components/ui/carousel';
 import Autoplay from 'embla-carousel-autoplay';
-import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import { PackageCardImage } from '@/components/packages/PackageCardImage';
 import { stripHtml } from '@/utils/textUtils';
 
 interface FeaturedPackage {
@@ -77,53 +77,22 @@ const FeaturedPackagesCarousel = ({ packages }: FeaturedPackagesCarouselProps) =
               <CarouselItem key={pkg.id} className="md:basis-1/2 lg:basis-1/3">
                 <div className="p-1">
                   <Card className="relative overflow-hidden group hover:shadow-2xl transition-all duration-300 h-full">
-                    {/* Badge */}
-                    <div className="absolute top-4 right-4 z-10">
-                      <Badge className={`${pkg.badgeColor} text-white shadow-lg`}>
-                        {pkg.badge}
-                      </Badge>
-                    </div>
-
                     {/* Image */}
-                    <div className="relative h-56 overflow-hidden">
-                      <img
-                        src={getOptimizedUrl(pkg.image, 800)}
-                        alt={pkg.title}
-                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                        loading="lazy"
-                        onError={(e) => {
-                          const original = getOriginalUrl(pkg.image);
-                          if (e.currentTarget.src !== original) {
-                            e.currentTarget.src = original;
-                          } else {
-                            e.currentTarget.style.display = 'none';
-                            e.currentTarget.parentElement!.classList.add(
-                              'bg-gradient-to-br',
-                              'from-rio-blue',
-                              'to-water-green'
-                            );
-                          }
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                      
-                      {/* Rating Badge */}
-                      <div className="absolute top-4 left-4">
-                        <div className="flex items-center gap-1 bg-white/95 backdrop-blur-sm px-3 py-1 rounded-full shadow-lg">
-                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                          <span className="font-semibold text-gray-900">{pkg.rating}</span>
-                        </div>
-                      </div>
-
-                      {/* Title Overlay */}
-                      <div className="absolute bottom-4 left-4 right-4">
-                        <h3 className="text-xl font-bold text-white mb-1 drop-shadow-lg">
-                          {pkg.title}
-                        </h3>
-                      </div>
-                    </div>
+                    <PackageCardImage src={pkg.image} alt={pkg.title} width={800} />
 
                     <CardContent className="p-5">
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <Badge className={`${pkg.badgeColor} text-white`}>
+                          {pkg.badge}
+                        </Badge>
+                        <div className="flex items-center gap-1 text-sm font-semibold text-gray-900">
+                          <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                          <span>{pkg.rating}</span>
+                        </div>
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900 mb-2">
+                        {pkg.title}
+                      </h3>
                       <p className="text-gray-600 text-sm mb-4 line-clamp-2">
                         {stripHtml(pkg.description)}
                       </p>
