@@ -7,6 +7,7 @@ import { PacoteTable } from '@/components/admin/pacote/PacoteTable';
 import { PacoteStats } from '@/components/admin/pacote/PacoteStats';
 import { PacoteFilters } from '@/components/admin/pacote/PacoteFilters';
 import { PackageFeaturesConfigModal } from '@/components/admin/pacote/PackageFeaturesConfigModal';
+import { PricingGuaranteesConfigModal } from '@/components/admin/pacote/PricingGuaranteesConfigModal';
 import { useAdminPacotes, useInvalidateCache } from '@/hooks/useOptimizedData';
 import { toast } from 'sonner';
 
@@ -96,6 +97,7 @@ const AdminPacotes = () => {
         </div>
         <div className="flex flex-wrap gap-2">
           <PackageFeaturesConfigModal />
+          <PricingGuaranteesConfigModal />
           <Button variant="outline" onClick={handleRefresh}>
             <RefreshCw className="w-4 h-4 mr-2" />
             Atualizar

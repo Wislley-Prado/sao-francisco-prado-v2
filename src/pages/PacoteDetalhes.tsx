@@ -596,6 +596,7 @@ const PacoteDetalhes = () => {
           <div className="lg:col-span-1 order-first lg:order-last">
             <div className="sticky top-20 space-y-6">
               <PackagePricing
+                pacoteId={pacote.id}
                 price={pacote.preco}
                 tier={tier}
                 installments={pacote.parcela_valor || pacote.parcelas_quantidade ? {

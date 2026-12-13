@@ -21,6 +21,75 @@ export interface PackageFeaturesConfig {
   items: PackageFeatureItem[];
 }
 
+export type GuaranteeIconKey = 'check' | 'shield';
+
+export interface GuaranteeItem {
+  icon: GuaranteeIconKey;
+  text: string;
+}
+
+export interface GuaranteePreset {
+  id: string;
+  label: string;
+  description: string;
+  items: GuaranteeItem[];
+}
+
+export interface PricingGuaranteesConfig {
+  defaultPresetId: string;
+  defaultItems: GuaranteeItem[];
+  byPacoteId: Record<string, { presetId: string; items: GuaranteeItem[] }>;
+}
+
+export const GUARANTEE_PRESETS: GuaranteePreset[] = [
+  {
+    id: 'opcao-1',
+    label: 'Opção 1 — Experiência "Tudo Incluso" e Zero Preocupação',
+    description: 'Foco em experiência completa, equipe PradoAqui e brinde oficial',
+    items: [
+      { icon: 'check', text: 'Sistema All-Inclusive (comidas, bebidas e barco)' },
+      { icon: 'shield', text: 'Reserva confirmada direto com a equipe PradoAqui' },
+      { icon: 'check', text: 'Camisa oficial Dry Fit UV 50+ inclusa no pacote' },
+    ],
+  },
+  {
+    id: 'opcao-2',
+    label: 'Opção 2 — Segurança na Compra, Suporte e Vagas Limitadas',
+    description: 'Foco em atendimento personalizado, escassez e pagamento seguro',
+    items: [
+      { icon: 'check', text: 'Atendimento personalizado do embarque ao retorno' },
+      { icon: 'shield', text: 'Turmas reduzidas com vagas limitadas' },
+      { icon: 'check', text: 'Pagamento 100% seguro via Pix ou cartão' },
+    ],
+  },
+  {
+    id: 'opcao-3',
+    label: 'Opção 3 — Bônus, Exclusividade e Facilidade de Pagamento',
+    description: 'Foco em exclusividade no Rio Paracatu, bônus e parcelamento',
+    items: [
+      { icon: 'check', text: 'Rancho exclusivo à beira do Rio Paracatu' },
+      { icon: 'shield', text: 'Ganhe a camisa oficial (10 primeiros levam molinete)' },
+      { icon: 'check', text: 'Parcelamento facilitado e reserva garantida' },
+    ],
+  },
+  {
+    id: 'opcao-4',
+    label: 'Opção 4 — Remarcação Flexível (Padrão Seguro)',
+    description: 'Ajustada à realidade de pacote de pesca, sem cancelamento de última hora',
+    items: [
+      { icon: 'check', text: 'Remarcação flexível em caso de imprevistos' },
+      { icon: 'shield', text: 'Direto com o organizador (sem taxas ocultas)' },
+      { icon: 'check', text: 'Pagamento 100% seguro e vaga garantida' },
+    ],
+  },
+];
+
+export const DEFAULT_PRICING_GUARANTEES_CONFIG: PricingGuaranteesConfig = {
+  defaultPresetId: 'opcao-4',
+  defaultItems: GUARANTEE_PRESETS[3].items,
+  byPacoteId: {},
+};
+
 export const DEFAULT_PACKAGE_FEATURES_CONFIG: PackageFeaturesConfig = {
   enabled: true,
   heading: 'Todos os pacotes incluem',
@@ -92,6 +161,33 @@ const decodeBase64Utf8 = (b64: string): string => {
   return new TextDecoder().decode(bytes);
 };
 
+const setReservaSlot = (
+  currentRaw: string | null | undefined,
+  slotIndex: number,
+  value: string,
+  fallbackHeroSlots?: [string, string, string, string]
+): string => {
+  const parts = (currentRaw || '').split('|');
+  const maxLen = Math.max(6, parts.length, slotIndex + 1);
+  const slots: string[] = [];
+
+  for (let i = 0; i < maxLen; i++) {
+    if (i < 4 && fallbackHeroSlots) {
+      slots.push(parts[i] ?? fallbackHeroSlots[i] ?? '');
+    } else {
+      slots.push(parts[i] || '');
+    }
+  }
+
+  slots[slotIndex] = value;
+
+  while (slots.length > 4 && slots[slots.length - 1] === '') {
+    slots.pop();
+  }
+
+  return slots.join('|');
+};
+
 export const parsePackageFeaturesConfig = (
   rawReservaButtonText?: string | null
 ): PackageFeaturesConfig => {
@@ -131,14 +227,81 @@ export const parsePackageFeaturesConfig = (
   }
 };
 
+const normalizeGuaranteeItems = (rawItems: unknown): GuaranteeItem[] => {
+  if (!Array.isArray(rawItems)) return DEFAULT_PRICING_GUARANTEES_CONFIG.defaultItems;
+  const cleaned = rawItems
+    .filter((item): item is { icon?: string; text?: string } => !!item && typeof item === 'object')
+    .map((item) => ({
+      icon: (item.icon === 'shield' ? 'shield' : 'check') as GuaranteeIconKey,
+      text: typeof item.text === 'string' ? item.text.trim() : '',
+    }))
+    .filter((item) => item.text.length > 0);
+
+  return cleaned.length > 0 ? cleaned : DEFAULT_PRICING_GUARANTEES_CONFIG.defaultItems;
+};
+
+export const parsePricingGuaranteesConfig = (
+  rawReservaButtonText?: string | null
+): PricingGuaranteesConfig => {
+  if (!rawReservaButtonText) return DEFAULT_PRICING_GUARANTEES_CONFIG;
+  const parts = rawReservaButtonText.split('|');
+  const encoded = parts[5];
+  if (!encoded) return DEFAULT_PRICING_GUARANTEES_CONFIG;
+
+  try {
+    const json = decodeBase64Utf8(encoded);
+    const parsed = JSON.parse(json) as Partial<PricingGuaranteesConfig>;
+
+    const byPacoteId: PricingGuaranteesConfig['byPacoteId'] = {};
+    if (parsed.byPacoteId && typeof parsed.byPacoteId === 'object') {
+      for (const [pacoteId, val] of Object.entries(parsed.byPacoteId)) {
+        if (val && typeof val === 'object') {
+          byPacoteId[pacoteId] = {
+            presetId: typeof val.presetId === 'string' ? val.presetId : 'custom',
+            items: normalizeGuaranteeItems(val.items),
+          };
+        }
+      }
+    }
+
+    return {
+      defaultPresetId:
+        typeof parsed.defaultPresetId === 'string'
+          ? parsed.defaultPresetId
+          : DEFAULT_PRICING_GUARANTEES_CONFIG.defaultPresetId,
+      defaultItems: normalizeGuaranteeItems(parsed.defaultItems),
+      byPacoteId,
+    };
+  } catch {
+    return DEFAULT_PRICING_GUARANTEES_CONFIG;
+  }
+};
+
+export const getGuaranteesForPacote = (
+  rawReservaButtonText: string | null | undefined,
+  pacoteId?: string
+): GuaranteeItem[] => {
+  const config = parsePricingGuaranteesConfig(rawReservaButtonText);
+  if (pacoteId && config.byPacoteId[pacoteId]?.items?.length) {
+    return config.byPacoteId[pacoteId].items;
+  }
+  return config.defaultItems;
+};
+
 export const buildReservaButtonTextWithConfig = (
   currentRaw: string | null | undefined,
   config: PackageFeaturesConfig
 ): string => {
-  const parts = (currentRaw || '|||').split('|');
-  const slots = [parts[0] || '', parts[1] || '', parts[2] || '', parts[3] || ''];
   const encoded = encodeBase64Utf8(JSON.stringify(config));
-  return [...slots, encoded].join('|');
+  return setReservaSlot(currentRaw, 4, encoded);
+};
+
+export const buildReservaButtonTextWithGuarantees = (
+  currentRaw: string | null | undefined,
+  config: PricingGuaranteesConfig
+): string => {
+  const encoded = encodeBase64Utf8(JSON.stringify(config));
+  return setReservaSlot(currentRaw, 5, encoded);
 };
 
 export const buildReservaButtonTextWithHeroSlot = (
@@ -147,14 +310,5 @@ export const buildReservaButtonTextWithHeroSlot = (
   slotIndex: 0 | 1 | 2 | 3,
   newUrl: string
 ): string => {
-  const parts = (currentRaw || '').split('|');
-  const slots: [string, string, string, string] = [
-    parts[0] ?? fallbackSlots[0] ?? '',
-    parts[1] ?? fallbackSlots[1] ?? '',
-    parts[2] ?? fallbackSlots[2] ?? '',
-    parts[3] ?? fallbackSlots[3] ?? '',
-  ];
-  slots[slotIndex] = newUrl;
-  const extra = parts[4];
-  return extra ? [...slots, extra].join('|') : slots.join('|');
+  return setReservaSlot(currentRaw, slotIndex, newUrl, fallbackSlots);
 };

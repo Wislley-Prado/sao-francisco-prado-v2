@@ -3,8 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useTranslation } from 'react-i18next';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { getGuaranteesForPacote } from '@/lib/packageFeaturesSettings';
 
 interface PackagePricingProps {
+  pacoteId?: string;
   price: number;
   installments?: {
     count: number;
@@ -24,13 +27,8 @@ const tierColors = {
   diamante: 'border-amber-500/30 bg-gradient-to-br from-amber-50/50 to-white dark:from-amber-950/20 dark:to-background',
 };
 
-const tierButtonColors = {
-  vip: 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800',
-  luxo: 'bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800',
-  diamante: 'bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700',
-};
-
 export const PackagePricing = ({
+  pacoteId,
   price,
   installments,
   discount,
@@ -41,6 +39,8 @@ export const PackagePricing = ({
   sticky = true,
 }: PackagePricingProps) => {
   const { t } = useTranslation();
+  const { data: siteSettings } = useSiteSettings(false);
+  const guarantees = getGuaranteesForPacote(siteSettings?.reserva_button_text, pacoteId);
   const discountedPrice = discount ? price * (1 - discount / 100) : price;
   
   // Se não tem installments definido, calcular automaticamente 10x
@@ -101,7 +101,7 @@ export const PackagePricing = ({
           <div className="space-y-3">
             <Button 
               size="lg" 
-              className={`w-full font-bold text-lg py-6 ${tierButtonColors[tier]} text-white shadow-lg hover:shadow-xl transition-all`}
+              className="w-full font-bold text-lg py-6 bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white shadow-lg shadow-emerald-600/25 hover:shadow-xl transition-all"
               onClick={onReserveClick}
             >
               {t('buttons.reserveNow')}
@@ -109,34 +109,30 @@ export const PackagePricing = ({
             <Button 
               size="lg" 
               variant="outline"
-              className="w-full py-5 border-2 hover:bg-green-50 hover:border-green-500 hover:text-green-700 dark:hover:bg-green-950/30 dark:hover:text-green-400 transition-all"
+              className="w-full py-5 border-2 border-emerald-600/30 hover:bg-emerald-50 hover:border-emerald-600 hover:text-emerald-700 dark:hover:bg-emerald-950/30 dark:hover:text-emerald-400 transition-all"
               onClick={onWhatsAppClick}
             >
-              <MessageCircle className="w-5 h-5 mr-2" />
+              <MessageCircle className="w-5 h-5 mr-2 text-emerald-600" />
               {t('buttons.contactWhatsApp')}
             </Button>
           </div>
 
           {/* Garantias */}
           <div className="pt-4 border-t border-border space-y-3">
-            <div className="flex items-start gap-3 text-sm">
-              <div className="p-1 rounded-full bg-green-100 dark:bg-green-900/30">
-                <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
+            {guarantees.map((item, idx) => (
+              <div key={idx} className="flex items-start gap-3 text-sm">
+                {item.icon === 'shield' ? (
+                  <div className="p-1 rounded-full bg-blue-100 dark:bg-blue-900/30 shrink-0">
+                    <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                  </div>
+                ) : (
+                  <div className="p-1 rounded-full bg-green-100 dark:bg-green-900/30 shrink-0">
+                    <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
+                  </div>
+                )}
+                <span className="text-muted-foreground">{item.text}</span>
               </div>
-              <span className="text-muted-foreground">{t('labels.freeCancellation')}</span>
-            </div>
-            <div className="flex items-start gap-3 text-sm">
-              <div className="p-1 rounded-full bg-blue-100 dark:bg-blue-900/30">
-                <Shield className="w-3 h-3 text-blue-600 dark:text-blue-400" />
-              </div>
-              <span className="text-muted-foreground">{t('labels.bestPrice')}</span>
-            </div>
-            <div className="flex items-start gap-3 text-sm">
-              <div className="p-1 rounded-full bg-green-100 dark:bg-green-900/30">
-                <Check className="w-3 h-3 text-green-600 dark:text-green-400" />
-              </div>
-              <span className="text-muted-foreground">{t('labels.securePayment')}</span>
-            </div>
+            ))}
           </div>
         </div>
       </CardContent>

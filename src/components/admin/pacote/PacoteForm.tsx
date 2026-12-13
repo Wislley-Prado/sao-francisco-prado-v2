@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -26,8 +26,17 @@ import { CoordenadasHelper } from './CoordenadasHelper';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { Loader2, Plus, X, Phone, MessageSquare, ExternalLink } from 'lucide-react';
-import { useInvalidateCache } from '@/hooks/useOptimizedData';
+import { useInvalidateCache, useSiteSettings } from '@/hooks/useOptimizedData';
 import { isValidYouTubeUrl } from '@/hooks/useVideoSettings';
+import {
+  buildReservaButtonTextWithGuarantees,
+  DEFAULT_PRICING_GUARANTEES_CONFIG,
+  GuaranteeItem,
+  parsePricingGuaranteesConfig,
+} from '@/lib/packageFeaturesSettings';
+import { GuaranteesSelector } from './GuaranteesSelector';
+
+const SETTINGS_ID = '00000000-0000-0000-0000-000000000001';
 
 const pacoteSchema = z.object({
   nome: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
@@ -125,8 +134,31 @@ interface PacoteFormProps {
 }
 
 export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
-  const { invalidatePacotes, invalidateAdminPacotes } = useInvalidateCache();
+  const { invalidatePacotes, invalidateAdminPacotes, invalidateAll } = useInvalidateCache();
+  const { data: siteSettings } = useSiteSettings(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [guaranteeMode, setGuaranteeMode] = useState<'global' | 'custom'>('global');
+  const [guaranteePresetId, setGuaranteePresetId] = useState(
+    DEFAULT_PRICING_GUARANTEES_CONFIG.defaultPresetId
+  );
+  const [guaranteeItems, setGuaranteeItems] = useState<GuaranteeItem[]>(
+    DEFAULT_PRICING_GUARANTEES_CONFIG.defaultItems
+  );
+
+  useEffect(() => {
+    if (!siteSettings) return;
+    const parsed = parsePricingGuaranteesConfig(siteSettings.reserva_button_text);
+    const customForThis = pacote?.id ? parsed.byPacoteId[pacote.id] : undefined;
+    if (customForThis) {
+      setGuaranteeMode('custom');
+      setGuaranteePresetId(customForThis.presetId);
+      setGuaranteeItems(customForThis.items);
+    } else {
+      setGuaranteeMode('global');
+      setGuaranteePresetId(parsed.defaultPresetId);
+      setGuaranteeItems(parsed.defaultItems);
+    }
+  }, [siteSettings, pacote?.id]);
   const [images, setImages] = useState<ImageFile[]>(
     pacote?.pacote_imagens?.map((img: { id: string; url: string; principal: boolean; alt_text?: string; ordem?: number }, index: number) => ({
       id: img.id,
@@ -327,6 +359,8 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
         inclusos,
       };
 
+      let savedPacoteId = pacote?.id;
+
       if (pacote) {
         const { error } = await supabase
           .from('pacotes')
@@ -346,8 +380,57 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
 
         if (error) throw error;
 
+        savedPacoteId = newPacote.id;
         await uploadImages(newPacote.id);
         toast.success('Pacote criado com sucesso!');
+      }
+
+      // Salvar selos de garantia específicos deste pacote se configurados
+      if (savedPacoteId) {
+        try {
+          const { data: latestSettings } = await supabase
+            .from('site_settings')
+            .select('reserva_button_text')
+            .eq('id', SETTINGS_ID)
+            .maybeSingle();
+
+          const currentGuarantees = parsePricingGuaranteesConfig(
+            latestSettings?.reserva_button_text
+          );
+          const nextByPacote = { ...currentGuarantees.byPacoteId };
+
+          if (guaranteeMode === 'custom') {
+            const cleaned = guaranteeItems
+              .map((item) => ({ ...item, text: item.text.trim() }))
+              .filter((item) => item.text.length > 0);
+
+            if (cleaned.length > 0) {
+              nextByPacote[savedPacoteId] = {
+                presetId: guaranteePresetId,
+                items: cleaned,
+              };
+            }
+          } else {
+            delete nextByPacote[savedPacoteId];
+          }
+
+          const nextRaw = buildReservaButtonTextWithGuarantees(
+            latestSettings?.reserva_button_text,
+            {
+              ...currentGuarantees,
+              byPacoteId: nextByPacote,
+            }
+          );
+
+          await supabase
+            .from('site_settings')
+            .update({ reserva_button_text: nextRaw })
+            .eq('id', SETTINGS_ID);
+
+          invalidateAll();
+        } catch (guaranteesError) {
+          console.error('Erro ao salvar selos de garantia do pacote:', guaranteesError);
+        }
       }
 
       // Invalida cache para refletir as mudanças imediatamente
@@ -620,6 +703,38 @@ export const PacoteForm = ({ pacote, onSuccess }: PacoteFormProps) => {
                   </div>
                 </div>
               )}
+            </div>
+
+            {/* Selos de Garantia abaixo do botão Reservar Agora */}
+            <div className="rounded-lg border p-4 space-y-3 bg-card">
+              <div>
+                <h3 className="text-base font-semibold">Selos de Garantia do Card de Preço</h3>
+                <p className="text-xs text-muted-foreground">
+                  Escolha as 3 frases exibidas abaixo dos botões nesta oferta (ícones da biblioteca, sem emojis).
+                </p>
+              </div>
+              <GuaranteesSelector
+                allowGlobalMode
+                isGlobalMode={guaranteeMode === 'global'}
+                presetId={guaranteePresetId}
+                items={guaranteeItems}
+                onSelectGlobal={() => {
+                  setGuaranteeMode('global');
+                  const parsed = parsePricingGuaranteesConfig(siteSettings?.reserva_button_text);
+                  setGuaranteePresetId(parsed.defaultPresetId);
+                  setGuaranteeItems(parsed.defaultItems);
+                }}
+                onSelectPreset={(newId, newItems) => {
+                  setGuaranteeMode('custom');
+                  setGuaranteePresetId(newId);
+                  setGuaranteeItems(newItems);
+                }}
+                onChangeItems={(newItems) => {
+                  setGuaranteeMode('custom');
+                  setGuaranteePresetId('custom');
+                  setGuaranteeItems(newItems);
+                }}
+              />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
