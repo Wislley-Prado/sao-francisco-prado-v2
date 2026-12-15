@@ -31,6 +31,7 @@ const DamInfo = lazyWithRetry(() => import('@/components/DamInfo'));
 const LunarCalendar = lazyWithRetry(() => import('@/components/LunarCalendar'));
 const WeatherDashboard = lazyWithRetry(() => import('@/components/WeatherDashboard'));
 const RanchosSection = lazyWithRetry(() => import('@/components/RanchosSection'));
+const PousadasSection = lazyWithRetry(() => import('@/components/PousadasSection'));
 const PropriedadesVendaSection = lazyWithRetry(() => import('@/components/PropriedadesVendaSection'));
 const PackagesSection = lazyWithRetry(() => import('@/components/PackagesSection'));
 const BlogSection = lazyWithRetry(() => import('@/components/BlogSection'));
@@ -108,6 +109,14 @@ const Index = () => {
         <SectionErrorBoundary fallback={null}>
           <Suspense fallback={<SectionSkeleton />}>
             <RanchosSection />
+          </Suspense>
+        </SectionErrorBoundary>
+      </LazySection>
+
+      <LazySection fallback={<SectionSkeleton />} rootMargin="300px" id="pousadas">
+        <SectionErrorBoundary fallback={null}>
+          <Suspense fallback={<SectionSkeleton />}>
+            <PousadasSection />
           </Suspense>
         </SectionErrorBoundary>
       </LazySection>

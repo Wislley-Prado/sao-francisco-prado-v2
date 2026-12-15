@@ -7,8 +7,13 @@ import { RanchoForm } from '@/components/admin/rancho/RanchoForm';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { HospedagemTipo, getRanchoTipo } from '@/lib/ranchoCategory';
 
-const RanchoEditar = () => {
+interface RanchoEditarProps {
+  defaultTipo?: HospedagemTipo;
+}
+
+const RanchoEditar = ({ defaultTipo = 'rancho' }: RanchoEditarProps) => {
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
@@ -31,11 +36,21 @@ const RanchoEditar = () => {
     enabled: !!id,
   });
 
-  const handleSuccess = () => {
-    toast.success('Rancho atualizado com sucesso!');
+  const currentTipo = rancho ? getRanchoTipo(rancho) : defaultTipo;
+  const isPousada = currentTipo === 'pousada';
+  const backPath = isPousada ? '/admin/pousadas' : '/admin/ranchos';
+
+  const handleSuccess = (savedTipo?: HospedagemTipo) => {
+    const finalTipo = savedTipo || currentTipo;
+    toast.success(
+      finalTipo === 'pousada'
+        ? 'Pousada atualizada com sucesso!'
+        : 'Rancho atualizado com sucesso!'
+    );
     queryClient.invalidateQueries({ queryKey: ['rancho', id] });
+    queryClient.invalidateQueries({ queryKey: ['admin-ranchos'] });
     queryClient.invalidateQueries({ queryKey: ['ranchos'] });
-    navigate('/admin/ranchos');
+    navigate(finalTipo === 'pousada' ? '/admin/pousadas' : '/admin/ranchos');
   };
 
   if (isLoading) {
@@ -50,8 +65,10 @@ const RanchoEditar = () => {
   if (!rancho) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">Rancho não encontrado</p>
-        <Button onClick={() => navigate('/admin/ranchos')} className="mt-4">
+        <p className="text-muted-foreground">
+          {isPousada ? 'Pousada não encontrada' : 'Rancho não encontrado'}
+        </p>
+        <Button onClick={() => navigate(backPath)} className="mt-4">
           Voltar para listagem
         </Button>
       </div>
@@ -62,18 +79,22 @@ const RanchoEditar = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <Button variant="ghost" size="icon" onClick={() => navigate('/admin/ranchos')}>
+          <Button variant="ghost" size="icon" onClick={() => navigate(backPath)}>
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-foreground">Editar Rancho</h1>
+            <h1 className="text-3xl font-bold text-foreground">
+              {isPousada ? 'Editar Pousada' : 'Editar Rancho'}
+            </h1>
             <p className="text-muted-foreground mt-1">
-              Atualize as informações do rancho
+              {isPousada
+                ? 'Atualize as informações da pousada'
+                : 'Atualize as informações do rancho'}
             </p>
           </div>
         </div>
         <Button variant="outline" asChild>
-          <a href={`/#rancho-${rancho.slug}`} target="_blank" rel="noopener noreferrer">
+          <a href={`/${isPousada ? 'pousada' : 'rancho'}/${rancho.slug}`} target="_blank" rel="noopener noreferrer">
             <ExternalLink className="w-4 h-4 mr-2" />
             Visualizar no site
           </a>
@@ -82,13 +103,15 @@ const RanchoEditar = () => {
 
       <Card>
         <CardHeader>
-          <CardTitle>Informações do Rancho</CardTitle>
+          <CardTitle>
+            {isPousada ? 'Informações da Pousada' : 'Informações do Rancho'}
+          </CardTitle>
           <CardDescription>
             Edite os campos desejados e salve as alterações
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <RanchoForm rancho={rancho} onSuccess={handleSuccess} />
+          <RanchoForm rancho={rancho} defaultTipo={defaultTipo} onSuccess={handleSuccess} />
         </CardContent>
       </Card>
     </div>

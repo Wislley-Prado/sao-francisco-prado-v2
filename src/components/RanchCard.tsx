@@ -7,12 +7,14 @@ import { Badge } from '@/components/ui/badge';
 import { Users, MapPin, Wifi, Car, Waves, Utensils, Star, Eye } from 'lucide-react';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
 import { useTranslation } from 'react-i18next';
+import { HospedagemTipo } from '@/lib/ranchoCategory';
 
 interface Ranch {
   id: string | number;
   name: string;
   name_en?: string | null;
   slug?: string;
+  tipo?: HospedagemTipo;
   description: string;
   description_en?: string | null;
   location: string;
@@ -37,8 +39,10 @@ interface RanchCardProps {
 const RanchCard = ({ ranch }: RanchCardProps) => {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
+  const tipo: HospedagemTipo = ranch?.tipo === 'pousada' ? 'pousada' : 'rancho';
+  const defaultTitle = tipo === 'pousada' ? 'Pousada' : 'Rancho';
 
-  const name = (isEn && ranch?.name_en) ? ranch.name_en : ranch?.name || 'Rancho';
+  const name = (isEn && ranch?.name_en) ? ranch.name_en : ranch?.name || defaultTitle;
   const location = (isEn && ranch?.location_en) ? ranch.location_en : ranch?.location || '';
   const description = (isEn && ranch?.description_en) ? ranch.description_en : ranch?.description || '';
 
@@ -162,7 +166,7 @@ const RanchCard = ({ ranch }: RanchCardProps) => {
             </div>
           </div>
           {ranch?.slug && (
-            <Link to={`/rancho/${ranch.slug}`} className="w-full">
+            <Link to={`/${tipo}/${ranch.slug}`} className="w-full">
               <Button 
                 className="w-full bg-primary hover:bg-primary/90 text-white"
                 disabled={!ranch?.available}

@@ -312,3 +312,16 @@ export const buildReservaButtonTextWithHeroSlot = (
 ): string => {
   return setReservaSlot(currentRaw, slotIndex, newUrl, fallbackSlots);
 };
+
+export const parsePousadasHeroUrl = (rawReservaButtonText?: string | null): string => {
+  if (!rawReservaButtonText) return '';
+  return rawReservaButtonText.split('|')[6] || '';
+};
+
+export const buildReservaButtonTextWithPousadasHero = (
+  currentRaw: string | null | undefined,
+  fallbackSlots: [string, string, string, string],
+  newUrl: string
+): string => {
+  return setReservaSlot(currentRaw, 6, newUrl, fallbackSlots);
+};

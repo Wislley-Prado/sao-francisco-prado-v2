@@ -2,6 +2,7 @@
   "nav": {
     "home": "Home",
     "ranchos": "Ranches",
+    "pousadas": "Inns",
     "pacotes": "Packages",
     "blog": "Blog",
     "live": "Live Stream",
@@ -20,6 +21,10 @@
     "title": "Ranches for Rent",
     "subtitle": "Choose the perfect ranch for your stay by the São Francisco River. All with a privileged location and complete structure for fishing."
   },
+  "pousadas": {
+    "title": "Inns & Lodges",
+    "subtitle": "Discover our partner inns along the São Francisco River. Comfort, convenience, and strategic locations for your fishing trip."
+  },
   "conditions": {
     "excelente": "Excellent",
     "limpo": "Clear",
@@ -36,6 +41,7 @@
     "back": "Back",
     "verTodas": "View All",
     "verTodosRanchos": "View All Ranches",
+    "verTodasPousadas": "View All Inns",
     "verTodasOportunidades": "View All Opportunities",
     "voltarVendas": "Back to For Sale",
     "voltarBlog": "Back to Blog",
@@ -84,9 +90,12 @@
     "viewReviews": "View Reviews",
     "writeReview": "Write a Review",
     "backToRanches": "Back to Ranches",
+    "backToPousadas": "Back to Inns",
     "aboutRanch": "About the Ranch",
+    "aboutPousada": "About the Inn",
     "amenitiesTitle": "Amenities",
     "knowRanch": "Explore the Ranch",
+    "knowPousada": "Explore the Inn",
     "watchVideo": "Watch the video and check out every detail",
     "invalidVideo": "Invalid video URL. Please check the format.",
     "calendarTitle": "Reservation Calendar",
@@ -102,6 +111,8 @@
     "addressCopied": "Address copied!",
     "suggestedRanchos": "Other Ranches for Rent",
     "suggestedRanchosSub": "Explore other excellent options by the São Francisco River",
+    "suggestedPousadas": "Other Inns & Lodges",
+    "suggestedPousadasSub": "Explore other great inns by the São Francisco River",
     "suggestedVendas": "Other Properties for Sale",
     "suggestedVendasSub": "Similar properties in the São Francisco River region",
     "readMore": "Continue Reading",
@@ -118,6 +129,7 @@
     "weatherSunset": "Sunset",
     "weatherConditions": "Conditions",
     "noRanchos": "No ranches available at the moment",
+    "noPousadas": "No inns available at the moment",
     "noVendas": "No properties for sale listed at the moment",
     "available": "Available",
     "occupied": "Occupied",

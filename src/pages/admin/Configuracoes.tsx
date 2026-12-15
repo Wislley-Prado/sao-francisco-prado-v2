@@ -13,7 +13,11 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { clearAllCache, getCacheStats, resetCacheStats, invalidateCacheByPrefix, invalidateCache } from '@/lib/cacheService';
 import { useQueryClient } from '@tanstack/react-query';
-import { buildReservaButtonTextWithHeroSlot } from '@/lib/packageFeaturesSettings';
+import {
+  buildReservaButtonTextWithHeroSlot,
+  buildReservaButtonTextWithPousadasHero,
+  parsePousadasHeroUrl,
+} from '@/lib/packageFeaturesSettings';
 
 const SETTINGS_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -88,6 +92,7 @@ const Configuracoes = () => {
     packages_hero_url: '',
     blog_hero_url: '',
     ranchos_hero_url: '',
+    pousadas_hero_url: '',
     vendas_hero_url: ''
   });
 
@@ -101,6 +106,7 @@ const Configuracoes = () => {
     invalidateCache('site_settings_admin');
     queryClient.invalidateQueries({ queryKey: ['site-settings'] });
     queryClient.invalidateQueries({ queryKey: ['vendas-hero'] });
+    queryClient.invalidateQueries({ queryKey: ['ranchos-hero'] });
     fetchSettings();
   };
 
@@ -144,6 +150,7 @@ const Configuracoes = () => {
           packages_hero_url: (settingsData.reserva_button_text as string)?.split('|')[0] || '',
           blog_hero_url: (settingsData.reserva_button_text as string)?.split('|')[1] || '',
           ranchos_hero_url: (settingsData.reserva_button_text as string)?.split('|')[2] || '',
+          pousadas_hero_url: parsePousadasHeroUrl(settingsData.reserva_button_text as string),
           vendas_hero_url: (settingsData.reserva_button_text as string)?.split('|')[3] || ''
         });
       }
@@ -200,6 +207,7 @@ const Configuracoes = () => {
         packages_hero_url,
         blog_hero_url,
         ranchos_hero_url,
+        pousadas_hero_url,
         vendas_hero_url,
         ...allowedSettings
       } = settings;
@@ -842,6 +850,24 @@ const Configuracoes = () => {
                     customUpdater={async (url) => {
                       const { data: latest } = await supabase.from('site_settings').select('reserva_button_text').eq('id', SETTINGS_ID).maybeSingle();
                       const combined = buildReservaButtonTextWithHeroSlot(latest?.reserva_button_text, [settings.packages_hero_url, settings.blog_hero_url, settings.ranchos_hero_url, settings.vendas_hero_url], 2, url);
+                      const { error } = await supabase.from('site_settings').update({ reserva_button_text: combined }).eq('id', SETTINGS_ID);
+                      if (error) throw error;
+                    }}
+                    maxWidth={1920}
+                    maxHeight={1080}
+                    onUpdate={handleSettingsUpdate}
+                    previewSize="h-32 w-auto object-cover"
+                  />
+
+                  <ImageUploader
+                    label="Imagem de Destaque das Pousadas"
+                    description="Aparece no topo da seção Pousadas (1920x1080px horizontal)"
+                    currentUrl={settings.pousadas_hero_url}
+                    bucket="configuracoes"
+                    path="pousadas-hero"
+                    customUpdater={async (url) => {
+                      const { data: latest } = await supabase.from('site_settings').select('reserva_button_text').eq('id', SETTINGS_ID).maybeSingle();
+                      const combined = buildReservaButtonTextWithPousadasHero(latest?.reserva_button_text, [settings.packages_hero_url, settings.blog_hero_url, settings.ranchos_hero_url, settings.vendas_hero_url], url);
                       const { error } = await supabase.from('site_settings').update({ reserva_button_text: combined }).eq('id', SETTINGS_ID);
                       if (error) throw error;
                     }}

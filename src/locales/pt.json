@@ -2,6 +2,7 @@
   "nav": {
     "home": "Início",
     "ranchos": "Ranchos",
+    "pousadas": "Pousadas",
     "pacotes": "Pacotes",
     "blog": "Blog",
     "live": "Transmissão",
@@ -20,6 +21,10 @@
     "title": "Ranchos para Aluguel",
     "subtitle": "Escolha o rancho perfeito para sua estadia no Rio São Francisco. Todos com localização privilegiada e estrutura completa para pescarias."
   },
+  "pousadas": {
+    "title": "Pousadas para Hospedagem",
+    "subtitle": "Conheça nossas pousadas parceiras às margens do Rio São Francisco. Conforto, praticidade e localização estratégica para sua viagem."
+  },
   "conditions": {
     "excelente": "Excelente",
     "limpo": "Limpo",
@@ -36,6 +41,7 @@
     "back": "Voltar",
     "verTodas": "Ver Todas",
     "verTodosRanchos": "Ver Todos os Ranchos",
+    "verTodasPousadas": "Ver Todas as Pousadas",
     "verTodasOportunidades": "Ver Todas as Oportunidades",
     "voltarVendas": "Voltar para Vendas",
     "voltarBlog": "Voltar ao Blog",
@@ -84,9 +90,12 @@
     "viewReviews": "Ver Avaliações",
     "writeReview": "Deixar Avaliação",
     "backToRanches": "Voltar para Ranchos",
+    "backToPousadas": "Voltar para Pousadas",
     "aboutRanch": "Sobre o Rancho",
+    "aboutPousada": "Sobre a Pousada",
     "amenitiesTitle": "Comodidades",
     "knowRanch": "Conheça o Rancho",
+    "knowPousada": "Conheça a Pousada",
     "watchVideo": "Assista ao vídeo e conheça cada detalhe",
     "invalidVideo": "URL do vídeo inválida. Verifique o formato.",
     "calendarTitle": "Calendário de Reservas",
@@ -102,6 +111,8 @@
     "addressCopied": "Endereço copiado!",
     "suggestedRanchos": "Outros Ranchos para Locação",
     "suggestedRanchosSub": "Conheça outras excelentes opções no Rio São Francisco",
+    "suggestedPousadas": "Outras Pousadas para Hospedagem",
+    "suggestedPousadasSub": "Conheça outras excelentes pousadas no Rio São Francisco",
     "suggestedVendas": "Outras Oportunidades à Venda",
     "suggestedVendasSub": "Imóveis similares na região do Rio São Francisco",
     "readMore": "Continue Lendo",
@@ -118,6 +129,7 @@
     "weatherSunset": "Pôr do Sol",
     "weatherConditions": "Condições",
     "noRanchos": "Nenhum rancho disponível no momento",
+    "noPousadas": "Nenhuma pousada disponível no momento",
     "noVendas": "Nenhuma oportunidade à venda cadastrada no momento",
     "available": "Disponível",
     "occupied": "Ocupado",

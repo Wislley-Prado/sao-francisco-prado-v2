@@ -15,6 +15,7 @@ const Header = () => {
   const navItems = [
     { name: t('nav.home'), href: '/', hash: '' },
     { name: t('nav.ranchos'), href: '/ranchos', hash: '' },
+    { name: t('nav.pousadas'), href: '/pousadas', hash: '' },
     { name: t('nav.pacotes'), href: '/pacotes', hash: '' },
     { name: t('nav.blog'), href: '/blog', hash: '' },
     { name: t('nav.live'), href: '/live', hash: '' },
@@ -55,7 +56,7 @@ const Header = () => {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-8">
+          <nav className="hidden md:flex items-center space-x-5 lg:space-x-7">
             {navItems.map((item) => (
               <button
                 key={item.name}

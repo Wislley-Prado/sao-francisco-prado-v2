@@ -31,6 +31,7 @@ const PackageVip = lazyWithRetry(() => import("./pages/PackageVip"));
 const PackageLuxo = lazyWithRetry(() => import("./pages/PackageLuxo"));
 const PackageDiamante = lazyWithRetry(() => import("./pages/PackageDiamante"));
 const RanchosIndex = lazyWithRetry(() => import("./pages/RanchosIndex"));
+const PousadasIndex = lazyWithRetry(() => import("./pages/PousadasIndex"));
 const PackagesIndex = lazyWithRetry(() => import("./pages/PackagesIndex"));
 const PackagesIndexDynamic = lazyWithRetry(() => import("./pages/PackagesIndexDynamic"));
 const PacoteDetalhes = lazyWithRetry(() => import("./pages/PacoteDetalhes"));
@@ -118,8 +119,10 @@ const App = () => {
                     <Route path="/" element={<Index />} />
                     <Route path="/live" element={<LiveStream />} />
                     <Route path="/rancho/:slug" element={<RanchoDetalhes />} />
+                    <Route path="/pousada/:slug" element={<RanchoDetalhes />} />
                     <Route path="/pacotes" element={<PackagesIndexDynamic />} />
                     <Route path="/ranchos" element={<RanchosIndex />} />
+                    <Route path="/pousadas" element={<PousadasIndex />} />
                     <Route path="/pacote/:slug" element={<PacoteDetalhes />} />
                     <Route path="/pacotes-estaticos" element={<PackagesIndex />} />
                     <Route path="/pacote/vip" element={<PackageVip />} />
@@ -146,6 +149,9 @@ const App = () => {
                       <Route path="ranchos" element={<AdminRanchos />} />
                       <Route path="ranchos/novo" element={<RanchoNovo />} />
                       <Route path="ranchos/editar/:id" element={<RanchoEditar />} />
+                      <Route path="pousadas" element={<AdminRanchos tipo="pousada" />} />
+                      <Route path="pousadas/novo" element={<RanchoNovo defaultTipo="pousada" />} />
+                      <Route path="pousadas/editar/:id" element={<RanchoEditar defaultTipo="pousada" />} />
                       <Route path="vendas" element={<AdminPropriedadesVenda />} />
                       <Route path="vendas/nova" element={<PropriedadeVendaNova />} />
                       <Route path="vendas/editar/:id" element={<PropriedadeVendaEditar />} />

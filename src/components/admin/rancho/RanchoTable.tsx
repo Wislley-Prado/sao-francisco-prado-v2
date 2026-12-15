@@ -14,6 +14,7 @@ import { Edit, Trash2, Star, Users, BedDouble } from 'lucide-react';
 import { DeleteRanchoDialog } from './DeleteRanchoDialog';
 import { useState } from 'react';
 import { getOriginalUrl } from '@/lib/imageUtils';
+import { HospedagemTipo } from '@/lib/ranchoCategory';
 
 interface RanchoImage {
   url: string;
@@ -37,9 +38,12 @@ interface RanchoTableProps {
   ranchos: Rancho[];
   isLoading: boolean;
   onUpdate: () => void;
+  tipo?: HospedagemTipo;
 }
 
-export const RanchoTable = ({ ranchos, isLoading, onUpdate }: RanchoTableProps) => {
+export const RanchoTable = ({ ranchos, isLoading, onUpdate, tipo = 'rancho' }: RanchoTableProps) => {
+  const isPousada = tipo === 'pousada';
+  const editBasePath = isPousada ? '/admin/pousadas/editar' : '/admin/ranchos/editar';
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedRancho, setSelectedRancho] = useState<Rancho | null>(null);
 
@@ -56,9 +60,13 @@ export const RanchoTable = ({ ranchos, isLoading, onUpdate }: RanchoTableProps) 
   if (ranchos.length === 0) {
     return (
       <div className="text-center py-12 text-muted-foreground">
-        <p className="text-lg mb-2">Nenhum rancho encontrado</p>
+        <p className="text-lg mb-2">
+          {isPousada ? 'Nenhuma pousada encontrada' : 'Nenhum rancho encontrado'}
+        </p>
         <p className="text-sm">
-          Ajuste os filtros ou cadastre um novo rancho
+          {isPousada
+            ? 'Ajuste os filtros ou cadastre uma nova pousada'
+            : 'Ajuste os filtros ou cadastre um novo rancho'}
         </p>
       </div>
     );
@@ -76,7 +84,7 @@ export const RanchoTable = ({ ranchos, isLoading, onUpdate }: RanchoTableProps) 
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Rancho</TableHead>
+              <TableHead>{isPousada ? 'Pousada' : 'Rancho'}</TableHead>
               <TableHead>Localização</TableHead>
               <TableHead>Capacidade</TableHead>
               <TableHead>Preço/Dia</TableHead>
@@ -139,7 +147,7 @@ export const RanchoTable = ({ ranchos, isLoading, onUpdate }: RanchoTableProps) 
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-2">
                     <Button variant="ghost" size="icon" asChild>
-                      <Link to={`/admin/ranchos/editar/${rancho.id}`}>
+                      <Link to={`${editBasePath}/${rancho.id}`}>
                         <Edit className="w-4 h-4" />
                       </Link>
                     </Button>

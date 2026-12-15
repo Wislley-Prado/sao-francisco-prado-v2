@@ -28,6 +28,7 @@ import { ShareButtons } from '@/components/ShareButtons';
 import RanchCard from '@/components/RanchCard';
 import { SITE_CONFIG } from '@/lib/constants';
 import { invalidateCache } from '@/lib/cacheService';
+import { getRanchoTipo } from '@/lib/ranchoCategory';
 
 const amenityIcons: { [key: string]: React.ReactNode } = {
   'Wi-Fi': <Wifi className="h-5 w-5" />,
@@ -90,6 +91,7 @@ const RanchoDetalhes = () => {
       latitude: ranchoData.latitude,
       longitude: ranchoData.longitude,
       endereco_completo: ranchoData.endereco_completo || '',
+      tipo: getRanchoTipo(ranchoData),
       imagens: rawImagens.map(img => ({
         url: typeof img === 'string' ? img : img?.url || '',
         alt_text: (typeof img === 'object' && img?.alt_text) || '',
@@ -98,6 +100,7 @@ const RanchoDetalhes = () => {
     };
   }, [ranchoData]);
 
+  const isPousada = rancho?.tipo === 'pousada';
   const nome = (isEn && rancho?.nome_en) ? rancho.nome_en : rancho?.nome || '';
   const descricao = (isEn && rancho?.descricao_en) ? rancho.descricao_en : rancho?.descricao || '';
   const localizacao = (isEn && rancho?.localizacao_en) ? rancho.localizacao_en : rancho?.localizacao || '';
@@ -105,12 +108,13 @@ const RanchoDetalhes = () => {
   // Fetch active ranchos to suggest similar ones
   const { data: allRanchosData } = useRanchos(true);
 
-  // Transform and filter out current rancho
+  // Transform and filter out current item (matching same type: rancho or pousada)
   const suggestedRanchos = React.useMemo(() => {
     if (!allRanchosData || !Array.isArray(allRanchosData) || !rancho) return [];
     
-    // Filter out current rancho
-    const filtered = allRanchosData.filter(r => r && r.id !== rancho.id);
+    const filtered = allRanchosData.filter(
+      r => r && r.id !== rancho.id && getRanchoTipo(r) === rancho.tipo
+    );
 
     // Map to the format RanchCard expects
     return filtered.slice(0, 3).map(ranchoItem => {
@@ -120,6 +124,7 @@ const RanchoDetalhes = () => {
         name: ranchoItem.nome || '',
         name_en: ranchoItem.nome_en || null,
         slug: ranchoItem.slug || '',
+        tipo: getRanchoTipo(ranchoItem),
         description: ranchoItem.descricao || '',
         description_en: ranchoItem.descricao_en || null,
         location: ranchoItem.localizacao || '',
@@ -222,7 +227,7 @@ const RanchoDetalhes = () => {
     } else {
       message = isEn 
         ? `Hello! I would like to book a stay at ${nome} (${localizacao}). Could you please send me more information about availability and rates?`
-        : `Olá! Gostaria de fazer uma reserva no ${nome} (${localizacao}). Pode me passar mais informações sobre disponibilidade e valores?`;
+        : `Olá! Gostaria de fazer uma reserva ${isPousada ? 'na pousada' : 'no'} ${nome} (${localizacao}). Pode me passar mais informações sobre disponibilidade e valores?`;
     }
 
     const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -261,15 +266,15 @@ const RanchoDetalhes = () => {
 
   const mainImage = rancho.imagens.find(img => img.principal)?.url || rancho.imagens[0]?.url || '/og-image.png';
   // Always use production domain for sharing URLs
-  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/rancho/${slug}`;
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/${isPousada ? 'pousada' : 'rancho'}/${slug}`;
 
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
         <title>{nome} | {t('labels.location')} em {localizacao} - PradoAqui</title>
-        <meta name="description" content={descricao?.substring(0, 160) || `Rancho ${nome} em ${localizacao}.`} />
+        <meta name="description" content={descricao?.substring(0, 160) || `${isPousada ? 'Pousada' : 'Rancho'} ${nome} em ${localizacao}.`} />
         <meta property="og:title" content={`${nome} | PradoAqui`} />
-        <meta property="og:description" content={descricao?.substring(0, 160) || `Rancho para pesca em ${localizacao}`} />
+        <meta property="og:description" content={descricao?.substring(0, 160) || `${isPousada ? 'Pousada' : 'Rancho'} para pesca em ${localizacao}`} />
         <meta property="og:image" content={mainImage} />
         <meta property="og:url" content={pageUrl} />
         <meta name="twitter:card" content="summary_large_image" />
@@ -285,11 +290,11 @@ const RanchoDetalhes = () => {
         <div className="max-w-7xl mx-auto px-4 py-6">
           <Button
             variant="ghost"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(isPousada ? '/pousadas' : '/ranchos')}
             className="mb-4"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            {t('labels.backToRanches')}
+            {isPousada ? t('labels.backToPousadas') : t('labels.backToRanches')}
           </Button>
         </div>
 
@@ -367,7 +372,9 @@ const RanchoDetalhes = () => {
 
               {/* Description */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t('labels.aboutRanch')}</h2>
+                <h2 className="text-2xl font-bold mb-4">
+                  {isPousada ? t('labels.aboutPousada') : t('labels.aboutRanch')}
+                </h2>
                 <p className="text-muted-foreground leading-relaxed whitespace-pre-line">
                   {descricao}
                 </p>
@@ -400,7 +407,9 @@ const RanchoDetalhes = () => {
                         <Play className="h-6 w-6 text-white fill-white" />
                       </div>
                       <div>
-                        <h2 className="text-2xl font-bold">Conheça o Rancho</h2>
+                        <h2 className="text-2xl font-bold">
+                          {isPousada ? t('labels.knowPousada') : t('labels.knowRanch')}
+                        </h2>
                         <p className="text-sm text-muted-foreground">Assista ao vídeo e conheça cada detalhe</p>
                       </div>
                     </div>
@@ -610,7 +619,9 @@ const RanchoDetalhes = () => {
                 <div>
                   <h2 className="text-2xl md:text-3xl font-bold text-foreground">{t('labels.faq')}</h2>
                   <p className="text-sm text-muted-foreground">
-                    {isEn ? "Frequently asked questions about this ranch" : "Tire suas dúvidas mais comuns sobre este rancho"}
+                    {isEn
+                      ? `Frequently asked questions about this ${isPousada ? 'inn' : 'ranch'}`
+                      : `Tire suas dúvidas mais comuns sobre ${isPousada ? 'esta pousada' : 'este rancho'}`}
                   </p>
                 </div>
               </div>
@@ -729,7 +740,11 @@ const RanchoDetalhes = () => {
             <ShareButtons
               titulo={nome}
               url={pageUrl}
-              descricao={isEn ? `Ranch in ${localizacao} for up to ${rancho.capacidade} guests` : `Rancho em ${localizacao} para ${rancho.capacidade} pessoas`}
+              descricao={
+                isEn
+                  ? `${isPousada ? 'Inn' : 'Ranch'} in ${localizacao} for up to ${rancho.capacidade} guests`
+                  : `${isPousada ? 'Pousada' : 'Rancho'} em ${localizacao} para ${rancho.capacidade} pessoas`
+              }
             />
           </div>
         </section>
@@ -741,11 +756,15 @@ const RanchoDetalhes = () => {
           <div className="container max-w-7xl mx-auto px-4">
             <div className="flex justify-between items-end mb-8">
               <div>
-                <h2 className="text-2xl md:text-3xl font-bold text-foreground">{t('labels.suggestedRanchos')}</h2>
-                <p className="text-sm text-muted-foreground mt-1">{t('labels.suggestedRanchosSub')}</p>
+                <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+                  {isPousada ? t('labels.suggestedPousadas') : t('labels.suggestedRanchos')}
+                </h2>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {isPousada ? t('labels.suggestedPousadasSub') : t('labels.suggestedRanchosSub')}
+                </p>
               </div>
               <Button variant="outline" asChild className="hidden sm:inline-flex border-rio-blue text-rio-blue hover:bg-rio-blue hover:text-white rounded-xl">
-                <Link to="/ranchos">
+                <Link to={isPousada ? '/pousadas' : '/ranchos'}>
                   {t('buttons.verTodas')}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
@@ -760,8 +779,8 @@ const RanchoDetalhes = () => {
 
             <div className="mt-8 text-center sm:hidden">
               <Button variant="outline" asChild className="w-full border-rio-blue text-rio-blue hover:bg-rio-blue hover:text-white rounded-xl">
-                <Link to="/ranchos">
-                  {t('buttons.verTodosRanchos')}
+                <Link to={isPousada ? '/pousadas' : '/ranchos'}>
+                  {isPousada ? t('buttons.verTodasPousadas') : t('buttons.verTodosRanchos')}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

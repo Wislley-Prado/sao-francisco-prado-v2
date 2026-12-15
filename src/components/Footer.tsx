@@ -68,6 +68,14 @@ const Footer = () => {
               </li>
               <li>
                 <button 
+                  onClick={() => handleNavClick('/pousadas', '')}
+                  className="text-gray-300 hover:text-rio-blue transition-colors bg-transparent border-none cursor-pointer"
+                >
+                  {t('nav.pousadas')}
+                </button>
+              </li>
+              <li>
+                <button 
                   onClick={() => handleNavClick('/vendas', '')}
                   className="text-gray-300 hover:text-rio-blue transition-colors bg-transparent border-none cursor-pointer"
                 >

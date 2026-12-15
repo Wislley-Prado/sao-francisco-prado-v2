@@ -26,6 +26,11 @@ import { Badge } from '@/components/ui/badge';
 import { CoordenadasHelper } from '@/components/admin/shared/CoordenadasHelper';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { isValidYouTubeUrl } from '@/hooks/useVideoSettings';
+import {
+  HospedagemTipo,
+  getRanchoTipo,
+  mergeRanchoTipoInCaracteristicas,
+} from '@/lib/ranchoCategory';
 
 const COMODIDADES_PADRAO = [
   'WiFi',
@@ -41,6 +46,7 @@ const COMODIDADES_PADRAO = [
 ];
 
 const ranchoSchema = z.object({
+  tipo: z.enum(['rancho', 'pousada']).default('rancho'),
   nome: z.string().min(3, 'Nome deve ter no mínimo 3 caracteres'),
   nome_en: z.string().optional().nullable(),
   slug: z.string().min(3, 'Slug deve ter no mínimo 3 caracteres'),
@@ -118,6 +124,7 @@ export interface RanchoData {
   disponivel?: boolean;
   destaque?: boolean;
   comodidades?: string[];
+  caracteristicas?: unknown;
   telefone_whatsapp?: string;
   mensagem_whatsapp?: string;
   typebot_url?: string;
@@ -139,7 +146,8 @@ export interface RanchoData {
 
 interface RanchoFormProps {
   rancho?: RanchoData | null;
-  onSuccess: () => void;
+  defaultTipo?: HospedagemTipo;
+  onSuccess: (savedTipo?: HospedagemTipo) => void;
 }
 
 // Componente otimizado para campo de localização com tags
@@ -246,7 +254,7 @@ const ComodidadesPersonalizadasSection = memo(({ form }: { form: UseFormReturn<R
 });
 ComodidadesPersonalizadasSection.displayName = 'ComodidadesPersonalizadasSection';
 
-export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
+export const RanchoForm = ({ rancho, defaultTipo = 'rancho', onSuccess }: RanchoFormProps) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [images, setImages] = useState<ImageFile[]>(
     rancho?.rancho_imagens?.map((img: { id: string; url: string; principal: boolean; alt_text?: string; ordem?: number }, index: number) => ({
@@ -261,6 +269,7 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
   const form = useForm<RanchoFormData>({
     resolver: zodResolver(ranchoSchema),
     defaultValues: {
+      tipo: rancho ? getRanchoTipo(rancho) : defaultTipo,
       nome: rancho?.nome || '',
       nome_en: rancho?.nome_en || '',
       slug: rancho?.slug || '',
@@ -332,6 +341,7 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
         disponivel: data.disponivel,
         destaque: data.destaque,
         comodidades: comodidadesFinal,
+        caracteristicas: mergeRanchoTipoInCaracteristicas(rancho?.caracteristicas, data.tipo),
         telefone_whatsapp: data.telefone_whatsapp || null,
         mensagem_whatsapp: data.mensagem_whatsapp || null,
         typebot_url: data.typebot_url || null,
@@ -443,7 +453,7 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
       invalidateCacheByPrefix('rancho');
       invalidateCacheByPrefix('ranchos');
 
-      onSuccess();
+      onSuccess(data.tipo);
     } catch (error) {
       console.error('Error saving rancho:', error);
       toast.error('Erro ao salvar rancho');
@@ -465,6 +475,49 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
           </TabsList>
 
           <TabsContent value="basico" className="space-y-4 mt-6">
+            <FormField
+              control={form.control}
+              name="tipo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tipo de Hospedagem *</FormLabel>
+                  <FormControl>
+                    <div className="grid grid-cols-2 gap-3 max-w-md">
+                      <button
+                        type="button"
+                        onClick={() => field.onChange('rancho')}
+                        className={`rounded-lg border px-4 py-2.5 text-sm font-medium text-left transition-colors ${
+                          field.value === 'rancho'
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border bg-background text-muted-foreground hover:bg-muted'
+                        }`}
+                      >
+                        Rancho
+                        <span className="block text-xs font-normal opacity-80">
+                          Exibe na seção Ranchos
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => field.onChange('pousada')}
+                        className={`rounded-lg border px-4 py-2.5 text-sm font-medium text-left transition-colors ${
+                          field.value === 'pousada'
+                            ? 'border-primary bg-primary/10 text-primary'
+                            : 'border-border bg-background text-muted-foreground hover:bg-muted'
+                        }`}
+                      >
+                        Pousada
+                        <span className="block text-xs font-normal opacity-80">
+                          Exibe na seção Pousadas
+                        </span>
+                      </button>
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid gap-4 md:grid-cols-2">
               <FormField
                 control={form.control}
@@ -969,7 +1022,13 @@ export const RanchoForm = ({ rancho, onSuccess }: RanchoFormProps) => {
         <div className="flex justify-end gap-4 pt-6 border-t">
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-            {rancho ? 'Atualizar Rancho' : 'Criar Rancho'}
+            {rancho
+              ? form.watch('tipo') === 'pousada'
+                ? 'Atualizar Pousada'
+                : 'Atualizar Rancho'
+              : form.watch('tipo') === 'pousada'
+                ? 'Criar Pousada'
+                : 'Criar Rancho'}
           </Button>
         </div>
       </form>

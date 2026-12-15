@@ -7,6 +7,7 @@ import React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { cachedQuery, TTL, invalidateCacheByPrefix } from '@/lib/cacheService';
+import { getRanchoTipo, HospedagemTipo } from '@/lib/ranchoCategory';
 
 // ============= TYPES =============
 
@@ -26,6 +27,8 @@ export interface RanchoWithImages {
   banheiros: number;
   area: number | null;
   comodidades: string[];
+  caracteristicas?: unknown;
+  tipo: HospedagemTipo;
   disponivel: boolean;
   destaque: boolean;
   telefone_whatsapp?: string;
@@ -294,7 +297,7 @@ export const useRanchos = (onlyAvailable = true) => {
       let query = supabase
         .from('ranchos')
         .select(`
-          id, nome, nome_en, slug, descricao, descricao_en, localizacao, localizacao_en, capacidade, preco, rating, quartos, banheiros, area, comodidades, disponivel, destaque, telefone_whatsapp, mensagem_whatsapp, typebot_url, texto_botao_whatsapp, video_youtube, google_calendar_url, tracking_code, latitude, longitude, endereco_completo, created_at,
+          id, nome, nome_en, slug, descricao, descricao_en, localizacao, localizacao_en, capacidade, preco, rating, quartos, banheiros, area, comodidades, caracteristicas, disponivel, destaque, telefone_whatsapp, mensagem_whatsapp, typebot_url, texto_botao_whatsapp, video_youtube, google_calendar_url, tracking_code, latitude, longitude, endereco_completo, created_at,
           rancho_imagens!rancho_imagens_rancho_id_fkey (
             id, url, alt_text, principal, ordem
           )
@@ -325,6 +328,8 @@ export const useRanchos = (onlyAvailable = true) => {
         banheiros: rancho.banheiros,
         area: rancho.area,
         comodidades: rancho.comodidades || [],
+        caracteristicas: rancho.caracteristicas,
+        tipo: getRanchoTipo(rancho),
         disponivel: rancho.disponivel,
         destaque: rancho.destaque,
         telefone_whatsapp: rancho.telefone_whatsapp,
@@ -374,7 +379,7 @@ export const useRanchoBySlug = (slug: string | undefined) => {
       const { data, error } = await supabase
         .from('ranchos')
         .select(`
-          id, nome, nome_en, slug, descricao, descricao_en, localizacao, localizacao_en, capacidade, preco, rating, quartos, banheiros, area, comodidades, disponivel, destaque, telefone_whatsapp, mensagem_whatsapp, typebot_url, texto_botao_whatsapp, video_youtube, google_calendar_url, tracking_code, latitude, longitude, endereco_completo, created_at,
+          id, nome, nome_en, slug, descricao, descricao_en, localizacao, localizacao_en, capacidade, preco, rating, quartos, banheiros, area, comodidades, caracteristicas, disponivel, destaque, telefone_whatsapp, mensagem_whatsapp, typebot_url, texto_botao_whatsapp, video_youtube, google_calendar_url, tracking_code, latitude, longitude, endereco_completo, created_at,
           rancho_imagens!rancho_imagens_rancho_id_fkey (
             id, url, alt_text, principal, ordem
           )
@@ -401,6 +406,8 @@ export const useRanchoBySlug = (slug: string | undefined) => {
         banheiros: data.banheiros,
         area: data.area,
         comodidades: data.comodidades || [],
+        caracteristicas: data.caracteristicas,
+        tipo: getRanchoTipo(data),
         disponivel: data.disponivel,
         destaque: data.destaque,
         telefone_whatsapp: data.telefone_whatsapp,
