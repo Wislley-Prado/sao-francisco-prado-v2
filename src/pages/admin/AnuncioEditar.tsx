@@ -13,6 +13,7 @@ import { ArrowLeft, Save } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
+import { AnuncioQuickLinkPicker } from '@/components/admin/anuncio/AnuncioQuickLinkPicker';
 
 export default function AnuncioEditar() {
   const navigate = useNavigate();
@@ -306,6 +307,18 @@ export default function AnuncioEditar() {
               </p>
             </div>
 
+            <AnuncioQuickLinkPicker
+              onSelect={(picked) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  link_url: picked.url,
+                  titulo: prev.titulo || picked.titulo,
+                  imagem_url: prev.imagem_url || picked.imagem_url || '',
+                }));
+                toast.success('Link preenchido!');
+              }}
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="link_url">URL do Link</Label>
@@ -355,6 +368,7 @@ export default function AnuncioEditar() {
                     <SelectItem value="meio">Meio</SelectItem>
                     <SelectItem value="rodape">Rodapé</SelectItem>
                     <SelectItem value="sidebar">Lateral</SelectItem>
+                    <SelectItem value="calendario">Patrocinado — Calendário de Pesca</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

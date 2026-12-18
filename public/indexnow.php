@@ -56,6 +56,7 @@ if (empty($urlList)) {
         $domain . '/pacotes',
         $domain . '/vendas',
         $domain . '/blog',
+        $domain . '/calendario-de-pesca',
         $domain . '/live',
     ];
 

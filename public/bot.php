@@ -171,6 +171,12 @@ if ($trimmedPath === '/') {
         $bodyHtml .= '<li><a href="/venda/' . h($v['slug']) . '">' . h($v['titulo']) . ' — ' . h($v['localizacao']) . '</a></li>';
     }
     $bodyHtml .= '</ul></section>';
+} elseif ($trimmedPath === '/calendario-de-pesca') {
+    $title = 'Calendário Lunar de Pesca | Melhores Dias e Horários - PradoAqui';
+    $description = 'Confira o Calendário Lunar de Pesca atualizado para o Rio São Francisco, Rio Paracatu e Três Marias/MG. Veja a lua de hoje, melhores horários e fases do mês.';
+    $h1 = 'Calendário Lunar de Pesca — Rio São Francisco e Três Marias';
+    $bodyHtml .= '<p>Consulte a fase da lua de hoje, as próximas viradas lunares (2025–2028) e os melhores horários para pescar Tucunaré, Dourado e Surubim.</p>';
+    $bodyHtml .= '<ul><li><a href="/pacotes">Ver Pacotes de Pesca Tudo Incluso</a></li><li><a href="/ranchos">Explorar Ranchos para Aluguel</a></li><li><a href="/pousadas">Ver Pousadas Parceiras</a></li></ul>';
 } elseif ($trimmedPath === '/live') {
     $title = 'Transmissão ao Vivo do Rio São Francisco | PradoAqui';
     $description = 'Acompanhe a transmissão ao vivo do Rio São Francisco em Três Marias/MG, clima e nível da represa em tempo real.';
@@ -310,6 +316,7 @@ if ($status === 404) {
             <a href="/pacotes">Pacotes</a> |
             <a href="/vendas">Venda</a> |
             <a href="/blog">Blog</a> |
+            <a href="/calendario-de-pesca">Calendário de Pesca</a> |
             <a href="/live">Transmissão</a>
         </nav>
     </header>

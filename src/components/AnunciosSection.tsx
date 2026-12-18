@@ -10,13 +10,14 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
 
 interface AnunciosSectionProps {
-  posicao: 'topo' | 'meio' | 'rodape' | 'sidebar';
+  posicao: 'topo' | 'meio' | 'rodape' | 'sidebar' | 'calendario';
+  sectionTitle?: string;
 }
 
 // Track which ads have been viewed in this session to avoid duplicate view counts
 const viewedAdsSession = new Set<string>();
 
-export const AnunciosSection = ({ posicao }: AnunciosSectionProps) => {
+export const AnunciosSection = ({ posicao, sectionTitle }: AnunciosSectionProps) => {
   const { data: anuncios = [], isLoading } = useAnuncios(posicao);
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -456,6 +457,13 @@ export const AnunciosSection = ({ posicao }: AnunciosSectionProps) => {
       onMouseLeave={() => hasMultiple && setIsPaused(false)}
     >
       {/* Container do carousel com swipe - centralizado */}
+      {sectionTitle && (
+        <div className="max-w-4xl mx-auto mb-3 flex items-center justify-between">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {sectionTitle}
+          </span>
+        </div>
+      )}
       <div className="relative group max-w-5xl mx-auto">
         <div className="overflow-hidden rounded-2xl" ref={emblaRef}>
           <div className="flex">

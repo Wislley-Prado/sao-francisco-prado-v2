@@ -15,6 +15,7 @@ import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { ArrowLeft, Save, Sparkles } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
 import { AnuncioTemplates } from '@/components/admin/anuncio/AnuncioTemplates';
+import { AnuncioQuickLinkPicker } from '@/components/admin/anuncio/AnuncioQuickLinkPicker';
 
 export default function AnuncioNovo() {
   const navigate = useNavigate();
@@ -142,6 +143,7 @@ export default function AnuncioNovo() {
                 <SelectItem value="meio">Meio</SelectItem>
                 <SelectItem value="rodape">Rodapé</SelectItem>
                 <SelectItem value="sidebar">Lateral</SelectItem>
+                <SelectItem value="calendario">Patrocinado — Calendário de Pesca</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -217,6 +219,18 @@ export default function AnuncioNovo() {
             <CardDescription>Preencha as informações que serão exibidas</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
+            <AnuncioQuickLinkPicker
+              onSelect={(picked) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  link_url: picked.url,
+                  titulo: prev.titulo || picked.titulo,
+                  imagem_url: prev.imagem_url || picked.imagem_url || '',
+                }));
+                toast.success('Link preenchido! Você pode editar título, imagem e botão normalmente.');
+              }}
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="titulo">Título *</Label>
@@ -353,6 +367,18 @@ export default function AnuncioNovo() {
               </p>
             </div>
 
+            <AnuncioQuickLinkPicker
+              onSelect={(picked) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  link_url: picked.url,
+                  titulo: prev.titulo || picked.titulo,
+                  imagem_url: prev.imagem_url || picked.imagem_url || '',
+                }));
+                toast.success('Link preenchido! Você pode editar título, imagem e botão normalmente.');
+              }}
+            />
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
                 <Label htmlFor="link_url">URL do Link</Label>
@@ -375,6 +401,18 @@ export default function AnuncioNovo() {
                 />
               </div>
             </div>
+
+            <AnuncioQuickLinkPicker
+              onSelect={(picked) => {
+                setFormData((prev) => ({
+                  ...prev,
+                  link_url: picked.url,
+                  titulo: prev.titulo || picked.titulo,
+                  imagem_url: prev.imagem_url || picked.imagem_url || '',
+                }));
+                toast.success('Link preenchido! Você pode editar título, imagem e botão normalmente.');
+              }}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">

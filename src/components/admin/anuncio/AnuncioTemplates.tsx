@@ -1,7 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Check, Zap, Building2, Megaphone, Gift, TrendingUp, Clock, Home } from 'lucide-react';
+import { Check, Zap, Building2, Megaphone, Gift, TrendingUp, Clock, Home, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Template {
@@ -153,6 +153,24 @@ const templates: Template[] = [
     preview: {
       cores: 'bg-gradient-to-r from-slate-600 to-gray-700',
       exemplo: 'Card discreto com foco no conteúdo',
+    },
+  },
+  {
+    id: 'patrocinado-calendario',
+    nome: 'Patrocinado — Calendário de Pesca',
+    descricao: 'Para afiliados, ranchos ou pacotes no rodapé do Calendário',
+    icon: Sparkles,
+    categoria: 'promocional',
+    config: {
+      tipo: 'card_secundario',
+      posicao: 'calendario',
+      duracao_exibicao: 10,
+      ordem: 0,
+      texto_botao: 'Ver Oferta',
+    },
+    preview: {
+      cores: 'bg-gradient-to-r from-blue-600 to-emerald-600',
+      exemplo: 'Destaque patrocinado ao final da página do Calendário',
     },
   },
 ];

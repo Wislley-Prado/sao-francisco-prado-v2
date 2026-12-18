@@ -106,6 +106,14 @@ const Footer = () => {
                   {t('nav.live')}
                 </button>
               </li>
+              <li>
+                <button 
+                  onClick={() => handleNavClick('/calendario-de-pesca', '')}
+                  className="text-gray-300 hover:text-rio-blue transition-colors bg-transparent border-none cursor-pointer"
+                >
+                  Calendário de Pesca
+                </button>
+              </li>
             </ul>
           </div>
 

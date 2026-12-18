@@ -131,7 +131,8 @@ export default function Anuncios() {
       topo: 'Topo',
       meio: 'Meio',
       rodape: 'Rodapé',
-      sidebar: 'Lateral'
+      sidebar: 'Lateral',
+      calendario: 'Patrocinado (Calendário)',
     };
     return posicoes[posicao] || posicao;
   };
