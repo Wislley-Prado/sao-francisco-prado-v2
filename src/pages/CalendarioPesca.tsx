@@ -161,9 +161,7 @@ const CalendarioPesca = () => {
     <ErrorBoundary>
       <div className="min-h-screen flex flex-col bg-gray-50">
         <Helmet>
-          <title>
-            Calendário Lunar de Pesca {selectedYear} | Melhores Dias e Horários - PradoAqui
-          </title>
+          <title>{`Calendário Lunar de Pesca ${selectedYear} | Melhores Dias e Horários - PradoAqui`}</title>
           <meta
             name="description"
             content="Confira o Calendário Lunar de Pesca atualizado para o Rio São Francisco, Rio Paracatu e Três Marias/MG. Veja a lua de hoje, melhores horários e fases do mês."

@@ -265,7 +265,7 @@ const RanchoDetalhes = () => {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>{nome} | {t('labels.location')} em {localizacao} - PradoAqui</title>
+        <title>{`${nome} | ${t('labels.location')} em ${localizacao} - PradoAqui`}</title>
         <meta name="description" content={descricao?.substring(0, 160) || `${isPousada ? 'Pousada' : 'Rancho'} ${nome} em ${localizacao}.`} />
         <meta property="og:title" content={`${nome} | PradoAqui`} />
         <meta property="og:description" content={descricao?.substring(0, 160) || `${isPousada ? 'Pousada' : 'Rancho'} para pesca em ${localizacao}`} />

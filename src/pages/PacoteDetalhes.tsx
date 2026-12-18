@@ -276,7 +276,7 @@ const PacoteDetalhes = () => {
   return (
     <>
       <Helmet>
-        <title>{nome} | Pacote de Pesca - PradoAqui</title>
+        <title>{`${nome} | Pacote de Pesca - PradoAqui`}</title>
         <meta name="description" content={plainDescricao ? plainDescricao.substring(0, 160) : `Pacote ${nome}. ${pacote.duracao} para ${pacote.pessoas} pessoas.`} />
         <meta property="og:title" content={`${nome} | PradoAqui`} />
         <meta property="og:description" content={plainDescricao ? plainDescricao.substring(0, 160) : `Pacote de pesca: ${pacote.duracao}`} />

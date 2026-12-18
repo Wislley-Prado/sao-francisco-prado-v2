@@ -29,7 +29,7 @@ const VendasIndex = () => {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <Helmet>
-        <title>{t('labels.vendasTitle', 'Imóveis, Lotes e Ranchos à Venda')} | PradoAqui</title>
+        <title>{`${t('labels.vendasTitle', 'Imóveis, Lotes e Ranchos à Venda')} | PradoAqui`}</title>
         <meta name="description" content={t('labels.vendasDesc', 'Encontre oportunidades exclusivas de lotes, terrenos e ranchos à venda na região do Rio São Francisco e Represa de Três Marias/MG.')} />
         <meta property="og:title" content={t('labels.vendasOgTitle', 'Oportunidades de Compra | PradoAqui')} />
         <meta property="og:description" content={t('labels.vendasOgDesc', 'Invista no seu lazer: lotes, terrenos e ranchos à venda com localização privilegiada no Rio São Francisco.')} />
