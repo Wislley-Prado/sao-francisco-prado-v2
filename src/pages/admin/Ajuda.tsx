@@ -167,26 +167,27 @@ const Ajuda = () => {
     {
       id: 'ranchos',
       icon: Home,
-      title: 'Ranchos',
+      title: 'Ranchos & Pousadas',
       color: 'text-green-500',
       category: 'Admin',
       content: (
         <div className="space-y-4">
           <p className="text-muted-foreground">
-            Gerencie todas as propriedades de hospedagem disponíveis para pescaria no Rio São Francisco.
+            Gerencie todas as propriedades de hospedagem disponíveis para pescaria no Rio São Francisco (Ranchos em <code>/ranchos</code> e Pousadas em <code>/pousadas</code>).
           </p>
           
           <div className="space-y-2">
             <h4 className="font-semibold flex items-center gap-2">
-              <Edit className="w-4 h-4" /> Como Criar um Rancho:
+              <Edit className="w-4 h-4" /> Como Criar um Rancho ou Pousada:
             </h4>
             <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
-              <li>Clique em "Novo Rancho"</li>
+              <li>Acesse <strong>Ranchos → Novo Rancho</strong> ou <strong>Pousadas → Nova Pousada</strong> no menu lateral</li>
               <li>Preencha a aba <strong>Básico</strong>:
                 <ul className="list-disc list-inside ml-4">
-                  <li>Nome do rancho (obrigatório)</li>
+                  <li>Escolha o <strong>Tipo de Hospedagem</strong> (Rancho ou Pousada)</li>
+                  <li>Nome do rancho/pousada (obrigatório)</li>
                   <li>Slug será gerado automaticamente da URL</li>
-                  <li>Localização (ex: "Rio São Francisco, Prado - MG")</li>
+                  <li>Localização (ex: "Rio São Francisco, Três Marias - MG")</li>
                   <li>Descrição detalhada da propriedade</li>
                   <li>Preço por diária e avaliação (1-5 estrelas)</li>
                   <li>Número de WhatsApp específico (opcional)</li>
@@ -817,16 +818,15 @@ const Ajuda = () => {
           
           <div className="space-y-2">
             <h4 className="font-semibold flex items-center gap-2">
-              <Edit className="w-4 h-4" /> Criar Novo Anúncio:
+              <Edit className="w-4 h-4" /> Criar Novo Anúncio (Afiliados, Ranchos, Pousadas ou Pacotes):
             </h4>
             <ol className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
-              <li>Escolha um template pré-configurado ou configure manualmente</li>
-              <li>Preencha título e subtítulo</li>
-              <li>Adicione descrição do anúncio</li>
-              <li>Upload da imagem principal</li>
-              <li>Configure link de destino e texto do botão</li>
-              <li>Defina período de exibição (data início e fim)</li>
-              <li>Configure duração de exibição (3-60 segundos)</li>
+              <li>Escolha um template pré-configurado (ex: <strong>Patrocinado — Calendário de Pesca</strong>) ou configure na aba <strong>Configuração Manual</strong></li>
+              <li>Preencha título, subtítulo e descrição</li>
+              <li>Faça o upload da imagem principal (ou insira um Código HTML/Script customizado, como AdSense)</li>
+              <li>Para divulgar um <strong>Rancho, Pousada, Pacote ou Imóvel do site</strong>, use o <strong>Atalho rápido</strong> acima de "URL do Link" para preencher automaticamente</li>
+              <li>Para divulgar <strong>links de Afiliado</strong> (Amazon, Mercado Livre, Shopee, etc.), cole o link direto em <strong>URL do Link</strong> e defina o texto do botão</li>
+              <li>Defina período de exibição (opcional) e duração na rotação (3-60 segundos)</li>
             </ol>
           </div>
 
@@ -835,9 +835,8 @@ const Ajuda = () => {
               <RefreshCw className="w-4 h-4" /> Sistema de Rotação:
             </h4>
             <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-              <li>Múltiplos anúncios alternam automaticamente</li>
+              <li>Múltiplos anúncios na mesma posição alternam automaticamente em carrossel</li>
               <li>Cada anúncio tem duração configurável</li>
-              <li>Barra de progresso mostra tempo restante</li>
               <li>Navegação manual com setas e indicadores</li>
             </ul>
           </div>
@@ -845,9 +844,12 @@ const Ajuda = () => {
           <div className="space-y-2">
             <h4 className="font-semibold">📍 Posicionamento:</h4>
             <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-              <li><strong>Topo:</strong> Primeira seção da página</li>
-              <li><strong>Meio:</strong> Entre conteúdos principais</li>
-              <li><strong>Rodapé:</strong> Antes do footer</li>
+              <li><strong>Topo:</strong> Primeira seção de anúncios da Home</li>
+              <li><strong>Meio:</strong> Entre conteúdos principais da Home</li>
+              <li><strong>Rodapé:</strong> Antes do footer da Home</li>
+              <li><strong>Lateral:</strong> Barra lateral do Blog</li>
+              <li><strong>Patrocinado — Calendário de Pesca:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/calendario-de-pesca</code></li>
+              <li><strong>Patrocinado — Nível da Represa:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/nivel-da-represa</code></li>
             </ul>
           </div>
 
@@ -956,13 +958,15 @@ const Ajuda = () => {
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold">📍 Onde Aparece:</h4>
-            <p className="text-sm text-muted-foreground">
-              Seção na página inicial (Home), abaixo das informações da represa.
-            </p>
+            <h4 className="font-semibold">📍 Onde Aparece e Como Monetizar (Patrocinado):</h4>
+            <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+              <li><strong>Na Home:</strong> Seção <code>#calendario-lunar</code>, abaixo das informações da represa.</li>
+              <li><strong>Página dedicada para SEO:</strong> <code>/calendario-de-pesca</code> (com seleção mês a mês 2025–2028, guia por fase/espécie e FAQ).</li>
+              <li><strong>Bloco Patrocinado:</strong> No final de <code>/calendario-de-pesca</code>, exibe automaticamente tudo que você cadastrar em <strong>Admin → Anúncios</strong> na posição <strong>Patrocinado — Calendário de Pesca</strong> (afiliados, ranchos, pousadas ou pacotes).</li>
+            </ul>
           </div>
 
-          <Badge variant="secondary">Informação Automática - Sem Configuração</Badge>
+          <Badge variant="secondary">Cálculo Automático + Área Patrocinada Configurável</Badge>
         </div>
       )
     },
@@ -1034,7 +1038,16 @@ const Ajuda = () => {
             </ul>
           </div>
 
-          <Badge variant="secondary">Conexão CEMIG • Tabela Supabase • Histórico Dinâmico 100% Automático</Badge>
+          <div className="space-y-2">
+            <h4 className="font-semibold text-foreground">📍 Onde Aparece e Bloco Patrocinado:</h4>
+            <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+              <li><strong>Na Home:</strong> Seção <code>#represa</code> logo abaixo dos anúncios do topo.</li>
+              <li><strong>Página dedicada para SEO:</strong> <code>/nivel-da-represa</code> (com cota, volume útil %, histórico CEMIG, guia de pesca e FAQ).</li>
+              <li><strong>Bloco Patrocinado:</strong> No final de <code>/nivel-da-represa</code>, exibe automaticamente o que você cadastrar em <strong>Admin → Anúncios</strong> na posição <strong>Patrocinado — Nível da Represa</strong>.</li>
+            </ul>
+          </div>
+
+          <Badge variant="secondary">Conexão CEMIG • Página /nivel-da-represa • Histórico Automático</Badge>
         </div>
       )
     },
@@ -1398,10 +1411,13 @@ const Ajuda = () => {
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-semibold">📄 Arquivos SEO:</h4>
+            <h4 className="font-semibold">📄 Arquivos SEO e Indexação:</h4>
             <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-              <li><strong>robots.txt:</strong> Instrui bots de busca</li>
-              <li><strong>sitemap.xml:</strong> Mapa do site (gerar manualmente)</li>
+              <li><strong>robots.txt:</strong> Libera Googlebot, Bingbot e buscadores de IA, protegendo <code>/admin/</code></li>
+              <li><strong>sitemap.xml:</strong> Mapa do site dinâmico automático (atualizado em tempo real com ranchos, pousadas, pacotes, blog e vendas)</li>
+              <li><strong>Schema LocalBusiness + sameAs:</strong> Dados estruturados do PradoAqui com redes sociais conectadas</li>
+              <li><strong>SSR para crawlers (bot.php) & 404 real:</strong> Entrega HTML semântico para robôs e status HTTP 404 em páginas inexistentes</li>
+              <li><strong>Bing / IndexNow:</strong> Botão em <strong>Admin → Configurações</strong> para notificar Bing e buscadores compatíveis com IA instantaneamente</li>
               <li><strong>manifest.json:</strong> Configuração PWA</li>
             </ul>
           </div>

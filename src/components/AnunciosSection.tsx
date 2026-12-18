@@ -10,7 +10,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
 
 interface AnunciosSectionProps {
-  posicao: 'topo' | 'meio' | 'rodape' | 'sidebar' | 'calendario';
+  posicao: 'topo' | 'meio' | 'rodape' | 'sidebar' | 'calendario' | 'represa';
   sectionTitle?: string;
 }
 

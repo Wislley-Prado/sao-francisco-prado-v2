@@ -173,6 +173,24 @@ const templates: Template[] = [
       exemplo: 'Destaque patrocinado ao final da página do Calendário',
     },
   },
+  {
+    id: 'patrocinado-represa',
+    nome: 'Patrocinado — Nível da Represa',
+    descricao: 'Para afiliados, ranchos ou pacotes na página /nivel-da-represa',
+    icon: Sparkles,
+    categoria: 'promocional',
+    config: {
+      tipo: 'card_secundario',
+      posicao: 'represa',
+      duracao_exibicao: 10,
+      ordem: 0,
+      texto_botao: 'Ver Oferta',
+    },
+    preview: {
+      cores: 'bg-gradient-to-r from-cyan-600 to-blue-700',
+      exemplo: 'Destaque patrocinado ao final da página da Represa',
+    },
+  },
 ];
 
 const categoriaLabels: Record<string, { label: string; color: string }> = {

@@ -20,7 +20,7 @@ const Header = () => {
     { name: t('nav.blog'), href: '/blog', hash: '' },
     { name: t('nav.live'), href: '/live', hash: '' },
     { name: t('nav.calendario'), href: '/calendario-de-pesca', hash: '' },
-    { name: t('nav.dam'), href: '/', hash: 'represa' },
+    { name: t('nav.dam'), href: '/nivel-da-represa', hash: '' },
     { name: t('nav.venda'), href: '/vendas', hash: '' },
   ];
 

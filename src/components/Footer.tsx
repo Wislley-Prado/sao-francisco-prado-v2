@@ -114,6 +114,14 @@ const Footer = () => {
                   Calendário de Pesca
                 </button>
               </li>
+              <li>
+                <button 
+                  onClick={() => handleNavClick('/nivel-da-represa', '')}
+                  className="text-gray-300 hover:text-rio-blue transition-colors bg-transparent border-none cursor-pointer"
+                >
+                  Nível da Represa
+                </button>
+              </li>
             </ul>
           </div>
 

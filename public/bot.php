@@ -177,6 +177,18 @@ if ($trimmedPath === '/') {
     $h1 = 'Calendário Lunar de Pesca — Rio São Francisco e Três Marias';
     $bodyHtml .= '<p>Consulte a fase da lua de hoje, as próximas viradas lunares (2025–2028) e os melhores horários para pescar Tucunaré, Dourado e Surubim.</p>';
     $bodyHtml .= '<ul><li><a href="/pacotes">Ver Pacotes de Pesca Tudo Incluso</a></li><li><a href="/ranchos">Explorar Ranchos para Aluguel</a></li><li><a href="/pousadas">Ver Pousadas Parceiras</a></li></ul>';
+} elseif ($trimmedPath === '/nivel-da-represa') {
+    $damRows = supabaseGet('/rest/v1/dam_data?id=eq.1&select=nivel_atual,volume_util_percentual,afluencia,defluencia,data_atualizacao', $supabaseUrl, $supabaseKey);
+    $dam = $damRows[0] ?? [];
+    $vol = isset($dam['volume_util_percentual']) ? number_format((float)$dam['volume_util_percentual'], 1, ',', '.') . '%' : '';
+    $niv = !empty($dam['nivel_atual']) ? $dam['nivel_atual'] . 'm' : '';
+    $title = 'Nível da Represa de Três Marias Hoje' . ($vol ? " ({$vol})" : '') . ' | Dados CEMIG - PradoAqui';
+    $description = 'Acompanhe o nível da Represa de Três Marias hoje em tempo real: cota' . ($niv ? " ({$niv})" : '') . ', volume útil' . ($vol ? " ({$vol})" : '') . ', afluência, defluência e gráfico histórico da CEMIG.';
+    $h1 = 'Nível da Represa de Três Marias Hoje';
+    if (!empty($dam)) {
+        $bodyHtml .= '<p><strong>Volume Útil:</strong> ' . h($vol ?: '--') . ' | <strong>Nível Cota:</strong> ' . h($niv ?: '--') . ' | <strong>Afluência:</strong> ' . h($dam['afluencia'] ?? '--') . ' m³/s | <strong>Defluência:</strong> ' . h($dam['defluencia'] ?? '--') . ' m³/s | <strong>Atualização:</strong> ' . h($dam['data_atualizacao'] ?? '') . '</p>';
+    }
+    $bodyHtml .= '<ul><li><a href="/pacotes">Ver Pacotes de Pesca Tudo Incluso</a></li><li><a href="/ranchos">Explorar Ranchos para Aluguel</a></li><li><a href="/calendario-de-pesca">Calendário Lunar de Pesca</a></li></ul>';
 } elseif ($trimmedPath === '/live') {
     $title = 'Transmissão ao Vivo do Rio São Francisco | PradoAqui';
     $description = 'Acompanhe a transmissão ao vivo do Rio São Francisco em Três Marias/MG, clima e nível da represa em tempo real.';
@@ -317,6 +329,7 @@ if ($status === 404) {
             <a href="/vendas">Venda</a> |
             <a href="/blog">Blog</a> |
             <a href="/calendario-de-pesca">Calendário de Pesca</a> |
+            <a href="/nivel-da-represa">Nível da Represa</a> |
             <a href="/live">Transmissão</a>
         </nav>
     </header>

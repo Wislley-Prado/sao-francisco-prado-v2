@@ -133,6 +133,7 @@ export default function Anuncios() {
       rodape: 'Rodapé',
       sidebar: 'Lateral',
       calendario: 'Patrocinado (Calendário)',
+      represa: 'Patrocinado (Represa)',
     };
     return posicoes[posicao] || posicao;
   };

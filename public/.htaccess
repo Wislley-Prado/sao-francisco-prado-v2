@@ -39,7 +39,7 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ - [R=404,L]
 
 # 7. Rotas válidas da SPA -> index.html (status 200)
-RewriteRule ^(?:ranchos/?|rancho/[^/]+/?|pousadas/?|pousada/[^/]+/?|pacotes/?|pacote/[^/]+/?|blog/?|blog/[^/]+/?|vendas/?|venda/[^/]+/?|calendario-de-pesca/?|live/?|politica-privacidade/?|admin(?:/.*)?)$ index.html [L]
+RewriteRule ^(?:ranchos/?|rancho/[^/]+/?|pousadas/?|pousada/[^/]+/?|pacotes/?|pacote/[^/]+/?|blog/?|blog/[^/]+/?|vendas/?|venda/[^/]+/?|calendario-de-pesca/?|nivel-da-represa/?|live/?|politica-privacidade/?|admin(?:/.*)?)$ index.html [L]
 
 # 8. Qualquer outra rota desconhecida -> HTTP 404 real (ErrorDocument serve a UI 404 do React)
 RewriteRule ^ - [R=404,L]
