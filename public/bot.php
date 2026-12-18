@@ -55,36 +55,65 @@ foreach (['instagram_url', 'facebook_url', 'youtube_url', 'tiktok_url', 'twitter
         $sameAs[] = trim($siteSettings[$socialKey]);
     }
 }
+if (empty($sameAs)) {
+    $sameAs = [
+        'https://www.instagram.com/pradoaqui',
+        'https://www.facebook.com/pradoaqui',
+        'https://www.youtube.com/@pradoaqui',
+        'https://x.com/pradoaqui',
+    ];
+}
 
+$phoneContact = !empty($siteSettings['telefone_contato']) ? $siteSettings['telefone_contato'] : '+55 (38) 98832-0108';
+$emailContact = !empty($siteSettings['email_contato']) ? $siteSettings['email_contato'] : 'contato@pradoaqui.com.br';
 $defaultImage = normalizeImageUrl($siteSettings['og_image_url'] ?? '', $domain . '/og-image.png');
 $localBusinessSchema = [
     '@context' => 'https://schema.org',
-    '@type' => ['LocalBusiness', 'LodgingBusiness'],
-    '@id' => $domain . '/#organization',
-    'name' => 'PradoAqui',
-    'alternateName' => 'PradoAqui Rio São Francisco',
-    'url' => $domain . '/',
-    'logo' => $domain . '/icons/icon-512x512.png',
-    'image' => $defaultImage,
-    'description' => 'Ranchos exclusivos, pousadas e pacotes de pesca esportiva personalizados no Rio São Francisco em Três Marias/MG.',
-    'telephone' => !empty($siteSettings['telefone_contato']) ? $siteSettings['telefone_contato'] : '+55 (38) 98832-0108',
-    'email' => !empty($siteSettings['email_contato']) ? $siteSettings['email_contato'] : 'contato@pradoaqui.com.br',
-    'priceRange' => '$$',
-    'address' => [
-        '@type' => 'PostalAddress',
-        'addressLocality' => 'Três Marias',
-        'addressRegion' => 'MG',
-        'addressCountry' => 'BR',
-    ],
-    'geo' => [
-        '@type' => 'GeoCoordinates',
-        'latitude' => -18.2056,
-        'longitude' => -45.2422,
+    '@graph' => [
+        [
+            '@type' => 'Organization',
+            '@id' => $domain . '/#organization',
+            'name' => 'PradoAqui',
+            'url' => $domain . '/',
+            'logo' => ['@type' => 'ImageObject', 'url' => $domain . '/icons/icon-512x512.png'],
+            'telephone' => $phoneContact,
+            'email' => $emailContact,
+            'sameAs' => $sameAs,
+        ],
+        [
+            '@type' => ['LocalBusiness', 'LodgingBusiness'],
+            '@id' => $domain . '/#localbusiness',
+            'name' => 'PradoAqui',
+            'alternateName' => 'PradoAqui Rio São Francisco',
+            'url' => $domain . '/',
+            'logo' => $domain . '/icons/icon-512x512.png',
+            'image' => $defaultImage,
+            'description' => 'Ranchos exclusivos, pousadas e pacotes de pesca esportiva personalizados no Rio São Francisco em Três Marias/MG.',
+            'telephone' => $phoneContact,
+            'email' => $emailContact,
+            'priceRange' => '$$',
+            'address' => [
+                '@type' => 'PostalAddress',
+                'addressLocality' => 'Três Marias',
+                'addressRegion' => 'MG',
+                'addressCountry' => 'BR',
+            ],
+            'geo' => [
+                '@type' => 'GeoCoordinates',
+                'latitude' => -18.2056,
+                'longitude' => -45.2422,
+            ],
+            'sameAs' => $sameAs,
+        ],
+        [
+            '@type' => 'WebSite',
+            '@id' => $domain . '/#website',
+            'url' => $domain . '/',
+            'name' => 'PradoAqui — Rio São Francisco',
+            'inLanguage' => 'pt-BR',
+        ],
     ],
 ];
-if (!empty($sameAs)) {
-    $localBusinessSchema['sameAs'] = $sameAs;
-}
 
 $status = 200;
 $robots = 'index, follow';
@@ -194,11 +223,26 @@ if ($trimmedPath === '/') {
     $description = 'Acompanhe a transmissão ao vivo do Rio São Francisco em Três Marias/MG, clima e nível da represa em tempo real.';
     $h1 = 'Rio São Francisco ao Vivo';
     $bodyHtml .= '<p>Câmera ao vivo, temperatura da água, vento e dados da Represa de Três Marias em tempo real.</p>';
+} elseif ($trimmedPath === '/sobre') {
+    $title = 'Sobre o PradoAqui | Turismo de Pesca no Rio São Francisco';
+    $description = 'Conheça o PradoAqui: ranchos exclusivos, pousadas e pacotes tudo incluso em Três Marias/MG e Rio São Francisco.';
+    $h1 = 'Sobre o PradoAqui';
+    $bodyHtml .= '<p>Plataforma especializada em turismo de pesca esportiva, hospedagem em ranchos e pousadas e monitoramento do Rio São Francisco em Três Marias/MG.</p>';
+} elseif ($trimmedPath === '/contato') {
+    $title = 'Contato e Reservas | PradoAqui - Três Marias/MG';
+    $description = 'Fale com o PradoAqui por telefone, e-mail ou WhatsApp para reservas e informações.';
+    $h1 = 'Contato PradoAqui';
+    $bodyHtml .= '<p>Telefone: <a href="tel:+5538988320108">' . h($phoneContact) . '</a> | E-mail: <a href="mailto:' . h($emailContact) . '">' . h($emailContact) . '</a></p>';
 } elseif ($trimmedPath === '/politica-privacidade') {
     $title = 'Política de Privacidade | PradoAqui';
     $description = 'Política de privacidade e proteção de dados (LGPD) da plataforma PradoAqui.';
     $h1 = 'Política de Privacidade PradoAqui';
     $bodyHtml .= '<p>Informações sobre coleta, uso, segurança de dados e direitos dos usuários conforme a LGPD.</p>';
+} elseif ($trimmedPath === '/termos-de-uso') {
+    $title = 'Termos de Uso | PradoAqui';
+    $description = 'Termos e condições gerais de uso da plataforma PradoAqui.';
+    $h1 = 'Termos de Uso PradoAqui';
+    $bodyHtml .= '<p>Condições gerais de uso da plataforma, reservas e normas ambientais em Minas Gerais.</p>';
 } elseif (preg_match('/^\/(rancho|pousada)\/([^\/]+)$/', $trimmedPath, $m)) {
     $routeType = $m[1];
     $slug = $m[2];
@@ -330,7 +374,11 @@ if ($status === 404) {
             <a href="/blog">Blog</a> |
             <a href="/calendario-de-pesca">Calendário de Pesca</a> |
             <a href="/nivel-da-represa">Nível da Represa</a> |
-            <a href="/live">Transmissão</a>
+            <a href="/live">Transmissão</a> |
+            <a href="/sobre">Sobre</a> |
+            <a href="/contato">Contato</a> |
+            <a href="/politica-privacidade">Privacidade</a> |
+            <a href="/termos-de-uso">Termos de Uso</a>
         </nav>
     </header>
     <main>
@@ -339,7 +387,7 @@ if ($status === 404) {
         <?php echo $bodyHtml; ?>
     </main>
     <footer>
-        <p>© <?php echo date('Y'); ?> PradoAqui — Três Marias, Minas Gerais.</p>
+        <p>© <?php echo date('Y'); ?> PradoAqui — Três Marias, Minas Gerais. | <a href="tel:+5538988320108"><?php echo h($phoneContact); ?></a> | <a href="mailto:<?php echo h($emailContact); ?>"><?php echo h($emailContact); ?></a></p>
     </footer>
     <?php if ($status === 200): ?>
     <script>

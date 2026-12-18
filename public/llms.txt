@@ -1,0 +1,30 @@
+# PradoAqui
+
+> Plataforma oficial de hospedagem e turismo de pesca esportiva no Rio São Francisco, Rio Paracatu e Represa de Três Marias (Minas Gerais, Brasil). Oferece ranchos para aluguel, pousadas parceiras, pacotes tudo incluso, monitoramento hidrológico em tempo real da CEMIG, calendário lunar de pesca e transmissão ao vivo do rio.
+
+- **Domínio oficial:** https://pradoaqui.com.br/
+- **Localização:** Três Marias, Minas Gerais, Brasil
+- **Telefone / WhatsApp:** [+55 (38) 98832-0108](tel:+5538988320108)
+- **E-mail:** [contato@pradoaqui.com.br](mailto:contato@pradoaqui.com.br)
+- **Versão em Markdown da Home:** [https://pradoaqui.com.br/index.md](https://pradoaqui.com.br/index.md)
+- **MCP Server Card (SEP-1649):** [https://pradoaqui.com.br/.well-known/mcp/server-card.json](https://pradoaqui.com.br/.well-known/mcp/server-card.json)
+- **Endpoint MCP (somente leitura):** [https://pradoaqui.com.br/mcp](https://pradoaqui.com.br/mcp)
+
+## Hospedagem e Pacotes de Pesca
+- [Ranchos para Aluguel](https://pradoaqui.com.br/ranchos): Ranchos exclusivos pé na água no Rio São Francisco e Represa de Três Marias com estrutura completa para grupos e famílias.
+- [Pousadas Parceiras](https://pradoaqui.com.br/pousadas): Pousadas selecionadas às margens do rio com conforto e localização estratégica para pescarias.
+- [Pacotes de Pesca Tudo Incluso](https://pradoaqui.com.br/pacotes): Expedições completas com hospedagem, alimentação, barco, motor, piloteiro nativo e iscas.
+- [Imóveis e Ranchos à Venda](https://pradoaqui.com.br/vendas): Oportunidades de lotes, terrenos e ranchos à venda na região do Rio São Francisco.
+
+## Ferramentas em Tempo Real para Pescadores
+- [Nível da Represa de Três Marias Hoje](https://pradoaqui.com.br/nivel-da-represa): Cota atual, volume útil (%), afluência, defluência e histórico oficial da CEMIG.
+- [Calendário Lunar de Pesca](https://pradoaqui.com.br/calendario-de-pesca): Fase da lua atual, próximas viradas lunares (2025–2028) e melhores horários para pescar.
+- [Transmissão ao Vivo do Rio São Francisco](https://pradoaqui.com.br/live): Câmera ao vivo e condições climáticas em Três Marias/MG.
+- [Blog de Pesca PradoAqui](https://pradoaqui.com.br/blog): Artigos, dicas técnicas de pesca esportiva, espécies e guias locais.
+
+## Institucional e Legal
+- [Sobre o PradoAqui](https://pradoaqui.com.br/sobre): Informações sobre a empresa, missão e atuação em Três Marias/MG.
+- [Contato e Reservas](https://pradoaqui.com.br/contato): Canais oficiais de atendimento por telefone, e-mail e WhatsApp.
+- [Política de Privacidade](https://pradoaqui.com.br/politica-privacidade): Regras de privacidade e tratamento de dados (LGPD).
+- [Termos de Uso](https://pradoaqui.com.br/termos-de-uso): Condições gerais de uso do portal e reservas.
+- [Sitemap XML](https://pradoaqui.com.br/sitemap.xml): Lista completa e atualizada de todas as URLs públicas.

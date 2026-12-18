@@ -47,7 +47,10 @@ $urls = [
     ['loc' => $domain . '/calendario-de-pesca', 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/nivel-da-represa', 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/live', 'changefreq' => 'daily', 'priority' => '0.7', 'lastmod' => date('Y-m-d')],
+    ['loc' => $domain . '/sobre', 'changefreq' => 'monthly', 'priority' => '0.6', 'lastmod' => date('Y-m-d')],
+    ['loc' => $domain . '/contato', 'changefreq' => 'monthly', 'priority' => '0.7', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/politica-privacidade', 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => date('Y-m-d')],
+    ['loc' => $domain . '/termos-de-uso', 'changefreq' => 'yearly', 'priority' => '0.3', 'lastmod' => date('Y-m-d')],
 ];
 
 // Ranchos e Pousadas

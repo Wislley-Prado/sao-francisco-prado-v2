@@ -51,6 +51,88 @@
     
     <!-- Web App Manifest -->
     <link rel="manifest" href="/manifest.json">
+    <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+    <link rel="alternate" type="text/markdown" title="Markdown" href="/index.md">
+
+    <!-- Dados Estruturados Estáticos (JSON-LD) para Agentes de IA e Buscadores -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://pradoaqui.com.br/#organization",
+            "name": "PradoAqui",
+            "url": "https://pradoaqui.com.br/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://pradoaqui.com.br/icons/icon-512x512.png"
+            },
+            "email": "contato@pradoaqui.com.br",
+            "telephone": "+55 (38) 98832-0108",
+            "sameAs": [
+              "https://www.instagram.com/pradoaqui",
+              "https://www.facebook.com/pradoaqui",
+              "https://www.youtube.com/@pradoaqui",
+              "https://x.com/pradoaqui"
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+55 (38) 98832-0108",
+              "email": "contato@pradoaqui.com.br",
+              "contactType": "customer service",
+              "areaServed": "BR",
+              "availableLanguage": ["Portuguese", "English"]
+            }
+          },
+          {
+            "@type": ["LocalBusiness", "LodgingBusiness"],
+            "@id": "https://pradoaqui.com.br/#localbusiness",
+            "name": "PradoAqui",
+            "alternateName": "PradoAqui Rio São Francisco",
+            "url": "https://pradoaqui.com.br/",
+            "image": "https://pradoaqui.com.br/og-image.png",
+            "description": "Ranchos exclusivos para aluguel, pousadas parceiras e pacotes de pesca esportiva tudo incluso no Rio São Francisco e Rio Paracatu em Três Marias/MG.",
+            "telephone": "+55 (38) 98832-0108",
+            "email": "contato@pradoaqui.com.br",
+            "priceRange": "$$",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Três Marias",
+              "addressRegion": "MG",
+              "addressCountry": "BR"
+            },
+            "geo": {
+              "@type": "GeoCoordinates",
+              "latitude": -18.2056,
+              "longitude": -45.2422
+            },
+            "sameAs": [
+              "https://www.instagram.com/pradoaqui",
+              "https://www.facebook.com/pradoaqui",
+              "https://www.youtube.com/@pradoaqui",
+              "https://x.com/pradoaqui"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://pradoaqui.com.br/#website",
+            "url": "https://pradoaqui.com.br/",
+            "name": "PradoAqui — Pesca no Rio São Francisco",
+            "inLanguage": "pt-BR",
+            "publisher": { "@id": "https://pradoaqui.com.br/#organization" }
+          },
+          {
+            "@type": "WebPage",
+            "@id": "https://pradoaqui.com.br/#webpage",
+            "url": "https://pradoaqui.com.br/",
+            "name": "PradoAqui | Rio São Francisco ao Vivo - Pesca em Três Marias/MG",
+            "isPartOf": { "@id": "https://pradoaqui.com.br/#website" },
+            "about": { "@id": "https://pradoaqui.com.br/#localbusiness" }
+          }
+        ]
+      }
+    </script>
     
     <!-- Preconnect to external APIs and Storage -->
     <link rel="preconnect" href="https://pradoaqui.vendopro.com.br" crossorigin />
@@ -76,8 +158,19 @@
           <a href="/blog">Blog de Pesca</a> |
           <a href="/calendario-de-pesca">Calendário Lunar de Pesca</a> |
           <a href="/nivel-da-represa">Nível da Represa de Três Marias</a> |
-          <a href="/live">Rio São Francisco ao Vivo</a>
+          <a href="/live">Rio São Francisco ao Vivo</a> |
+          <a href="/sobre">Sobre o PradoAqui</a> |
+          <a href="/contato">Contato</a> |
+          <a href="/politica-privacidade">Política de Privacidade</a> |
+          <a href="/termos-de-uso">Termos de Uso</a>
         </nav>
+        <footer>
+          <p>
+            Contato:
+            <a href="tel:+5538988320108">(38) 98832-0108</a> |
+            <a href="mailto:contato@pradoaqui.com.br">contato@pradoaqui.com.br</a>
+          </p>
+        </footer>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
@@ -92,6 +185,41 @@
                 registrations[i].unregister();
               }
             }).catch(function() {});
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <!-- WebMCP inline fallback para agentes no navegador -->
+    <script>
+      (function() {
+        try {
+          if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+            navigator.modelContext.registerTool({
+              name: 'consultar_pradoaqui',
+              description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  recurso: {
+                    type: 'string',
+                    enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato']
+                  }
+                }
+              },
+              execute: async function(args) {
+                var rotas = {
+                  ranchos: '/ranchos',
+                  pousadas: '/pousadas',
+                  pacotes: '/pacotes',
+                  represa: '/nivel-da-represa',
+                  calendario: '/calendario-de-pesca',
+                  contato: '/contato'
+                };
+                var key = args && args.recurso ? args.recurso : 'ranchos';
+                return { url: 'https://pradoaqui.com.br' + (rotas[key] || '/') };
+              }
+            });
           }
         } catch (e) {}
       })();

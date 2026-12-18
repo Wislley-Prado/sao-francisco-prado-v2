@@ -1,0 +1,74 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card/sep-1649.json",
+  "version": "1.0.0",
+  "name": "pradoaqui-mcp",
+  "title": "PradoAqui — Rio São Francisco",
+  "description": "Servidor MCP somente leitura para consultar ranchos, pousadas, pacotes de pesca, nível da Represa de Três Marias e blog do portal PradoAqui.",
+  "protocolVersion": "2025-03-26",
+  "endpoint": "https://pradoaqui.com.br/mcp",
+  "serverInfo": {
+    "name": "pradoaqui-mcp",
+    "title": "PradoAqui — Rio São Francisco",
+    "version": "1.0.0"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://pradoaqui.com.br/mcp"
+  },
+  "authentication": {
+    "required": false
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    },
+    "resources": {
+      "subscribe": false,
+      "listChanged": false
+    }
+  },
+  "tools": [
+    {
+      "name": "buscar_hospedagens",
+      "description": "Lista ranchos e pousadas disponíveis para aluguel no Rio São Francisco e Três Marias/MG.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "type": "string",
+            "enum": ["todos", "rancho", "pousada"]
+          }
+        }
+      }
+    },
+    {
+      "name": "listar_pacotes_pesca",
+      "description": "Lista pacotes de pesca tudo incluso ativos com preço, duração e itens incluídos.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "consultar_nivel_represa",
+      "description": "Retorna o nível atual (cota), volume útil %, afluência e defluência da Represa de Três Marias (CEMIG).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "listar_posts_blog",
+      "description": "Lista artigos recentes publicados no Blog PradoAqui sobre pesca esportiva no Rio São Francisco.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limite": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  ],
+  "documentationUrl": "https://pradoaqui.com.br/llms.txt"
+}

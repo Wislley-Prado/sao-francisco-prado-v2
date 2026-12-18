@@ -1,3 +1,6 @@
+# Content Signals: libera busca e respostas de IA (ai-input), bloqueia uso para treinamento (ai-train)
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
 User-agent: Googlebot
 Allow: /
 
@@ -8,6 +11,12 @@ User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 User-agent: Twitterbot

@@ -131,11 +131,21 @@ const Footer = () => {
             <div className="space-y-3 text-sm">
               <div className="flex items-center space-x-2">
                 <Phone className="h-4 w-4 text-rio-blue" />
-                <span className="text-gray-300">{settings?.telefone_contato || '(38) 98832-0108'}</span>
+                <a
+                  href={`tel:${(settings?.telefone_contato || '+5538988320108').replace(/[^\d+]/g, '')}`}
+                  className="text-gray-300 hover:text-rio-blue transition-colors"
+                >
+                  {settings?.telefone_contato || '(38) 98832-0108'}
+                </a>
               </div>
               <div className="flex items-center space-x-2">
                 <Mail className="h-4 w-4 text-rio-blue" />
-                <span className="text-gray-300">{settings?.email_contato || 'contato@pradoaqui.com.br'}</span>
+                <a
+                  href={`mailto:${settings?.email_contato || 'contato@pradoaqui.com.br'}`}
+                  className="text-gray-300 hover:text-rio-blue transition-colors"
+                >
+                  {settings?.email_contato || 'contato@pradoaqui.com.br'}
+                </a>
               </div>
               <div className="flex items-start space-x-2">
                 <MapPin className="h-4 w-4 text-rio-blue mt-0.5" />
@@ -204,13 +214,19 @@ const Footer = () => {
             <div className="text-sm text-gray-400">
               {settings?.copyright_text || `© 2026 PradoAqui. ${t('footer.copyright', 'Todos os direitos reservados.')}`}
             </div>
-            <div className="flex flex-wrap justify-center md:justify-end space-x-6 text-sm">
+            <div className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-2 text-sm">
+              <Link to="/sobre" className="text-gray-300 hover:text-rio-blue transition-colors">
+                Sobre
+              </Link>
+              <Link to="/contato" className="text-gray-300 hover:text-rio-blue transition-colors">
+                {t('labels.contact')}
+              </Link>
               <Link to="/politica-privacidade" className="text-gray-300 hover:text-rio-blue transition-colors">
                 {t('labels.privacyPolicy')}
               </Link>
-              <a href="#termos" className="text-gray-300 hover:text-rio-blue transition-colors">
+              <Link to="/termos-de-uso" className="text-gray-300 hover:text-rio-blue transition-colors">
                 {t('labels.termsOfUse')}
-              </a>
+              </Link>
               <a href="#cookies" className="text-gray-300 hover:text-rio-blue transition-colors" onClick={e => {
                 e.preventDefault();
                 // Reset cookie consent to show banner again

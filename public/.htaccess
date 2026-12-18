@@ -1,4 +1,4 @@
-# React/Vite SPA fallback & SEO routing for Apache (Hostinger)
+# React/Vite SPA fallback, AI Agent Readiness & SEO routing for Apache (Hostinger)
 
 RewriteEngine On
 RewriteBase /
@@ -18,52 +18,75 @@ RewriteRule ^(.*)$ https://pradoaqui.com.br/$1 [R=301,L]
 RewriteRule ^pacotes-estaticos/?$ https://pradoaqui.com.br/pacotes [R=301,L,NC]
 RewriteRule ^pacote-vip/?$ https://pradoaqui.com.br/pacotes [R=301,L,NC]
 
-# 3. Sitemap XML dinâmico
+# 3. Sitemap XML dinâmico & Endpoint público MCP
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^mcp/?$ mcp.php [L]
 
-# 4. SSR para buscadores, bots de IA e prévias sociais em todas as páginas públicas
+# 4. Negociação de conteúdo Markdown para Agentes de IA (Accept: text/markdown ou *.md)
 RewriteCond %{REQUEST_URI} !^/admin [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
 RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot|json|xml|txt|php|map)$ [NC]
+RewriteCond %{HTTP_ACCEPT} text/markdown [NC,OR]
+RewriteCond %{REQUEST_URI} \.md$ [NC]
+RewriteRule ^ markdown.php [L]
+
+# 5. SSR para buscadores, bots de IA e prévias sociais em todas as páginas públicas
+RewriteCond %{REQUEST_URI} !^/admin [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/ [NC]
+RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot|json|xml|txt|php|map|md)$ [NC]
 RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|whatsapp|twitterbot|pinterest|linkedinbot|vkShare|W3C_Validator|baiduspider|googlebot|bingbot|yandexbot|slackbot|discordbot|telegrambot|applebot|duckduckbot|oai-searchbot|gptbot|chatgpt-user|claudebot|perplexitybot) [NC]
 RewriteCond %{QUERY_STRING} !no_bot=1 [NC]
 RewriteRule ^ bot.php [L]
 
-# 5. Se o arquivo ou diretório físico existe (exceto raiz "/" que serve index.html normalmente)
+# 6. Se o arquivo ou diretório físico existe (exceto raiz "/" que serve index.html normalmente)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-# 6. Asset estático inexistente -> 404 real
-RewriteCond %{REQUEST_URI} \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|json|map)$ [NC]
+# 7. Asset estático inexistente -> 404 real
+RewriteCond %{REQUEST_URI} \.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot|json|map)$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ - [R=404,L]
 
-# 7. Rotas válidas da SPA -> index.html (status 200)
-RewriteRule ^(?:ranchos/?|rancho/[^/]+/?|pousadas/?|pousada/[^/]+/?|pacotes/?|pacote/[^/]+/?|blog/?|blog/[^/]+/?|vendas/?|venda/[^/]+/?|calendario-de-pesca/?|nivel-da-represa/?|live/?|politica-privacidade/?|admin(?:/.*)?)$ index.html [L]
+# 8. Rotas válidas da SPA -> index.html (status 200)
+RewriteRule ^(?:ranchos/?|rancho/[^/]+/?|pousadas/?|pousada/[^/]+/?|pacotes/?|pacote/[^/]+/?|blog/?|blog/[^/]+/?|vendas/?|venda/[^/]+/?|calendario-de-pesca/?|nivel-da-represa/?|live/?|sobre/?|contato/?|politica-privacidade/?|termos-de-uso/?|admin(?:/.*)?)$ index.html [L]
 
-# 8. Qualquer outra rota desconhecida -> HTTP 404 real (ErrorDocument serve a UI 404 do React)
+# 9. Qualquer outra rota desconhecida -> HTTP 404 real (ErrorDocument serve a UI 404 do React)
 RewriteRule ^ - [R=404,L]
 
 # --- BROTLI & GZIP COMPRESSION FOR HOSTINGER / APACHE ---
 <IfModule mod_brotli.c>
-  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml image/x-icon font/ttf font/otf font/woff font/woff2
+  AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/markdown text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml image/x-icon font/ttf font/otf font/woff font/woff2
 </IfModule>
 
 <IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml image/x-icon font/ttf font/otf font/woff font/woff2
+  AddOutputFilterByType DEFLATE text/html text/plain text/markdown text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml image/x-icon font/ttf font/otf font/woff font/woff2
 </IfModule>
 
-# --- BROWSER CACHING FOR HOSTINGER & SPA ANTI-WHITE-SCREEN ---
+# --- BROWSER CACHING, LINK HEADERS & CONTENT SIGNALS ---
 <IfModule mod_headers.c>
   Header set Connection keep-alive
 
-  <FilesMatch "\.(html|htm|php)$|^(index\.html|sw\.js|registerSW\.js|manifest\.json|bot\.php|sitemap\.php)$">
+  <FilesMatch "\.(html|htm|php)$|^(index\.html|sw\.js|registerSW\.js|manifest\.json|bot\.php|sitemap\.php|markdown\.php|mcp\.php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
     Header set Expires "0"
   </FilesMatch>
 
-  <FilesMatch "\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot|json)$">
+  # RFC 8288 Link headers + Content-Signal + Vary para descoberta por Agentes de IA
+  <FilesMatch "^(index\.html|bot\.php)$">
+    Header set Link "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\"LLMs.txt\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"Markdown\", </.well-known/mcp/server-card.json>; rel=\"mcp-server-card\"; type=\"application/json\""
+    Header set Content-Signal "search=yes, ai-input=yes, ai-train=no"
+    Header merge Vary "Accept"
+  </FilesMatch>
+
+  <FilesMatch "^(llms\.txt|server-card\.json)$">
+    Header set Access-Control-Allow-Origin "*"
+    Header set Content-Signal "search=yes, ai-input=yes, ai-train=no"
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+
+  <FilesMatch "\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 </IfModule>
@@ -72,6 +95,7 @@ RewriteRule ^ - [R=404,L]
   ExpiresActive On
   ExpiresDefault "access plus 1 year"
   ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType text/markdown "access plus 0 seconds"
   ExpiresByType application/json "access plus 0 seconds"
   ExpiresByType application/xml "access plus 1 hour"
   ExpiresByType image/x-icon "access plus 1 year"

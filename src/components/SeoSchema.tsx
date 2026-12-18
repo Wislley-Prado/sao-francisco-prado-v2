@@ -5,8 +5,8 @@ import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { SITE_CONFIG } from '@/lib/constants';
 
 /**
- * Injeta o schema JSON-LD LocalBusiness global com sameAs dinâmico
- * a partir das redes sociais cadastradas em site_settings_public.
+ * Injeta o schema JSON-LD multi-tipo (@graph: Organization, LocalBusiness/LodgingBusiness, WebSite)
+ * com sameAs, telephone e email dinâmicos a partir de site_settings_public.
  */
 export const SeoSchema: React.FC = () => {
   const { pathname } = useLocation();
@@ -16,7 +16,7 @@ export const SeoSchema: React.FC = () => {
     return null;
   }
 
-  const sameAs = [
+  const configuredSocials = [
     settings?.instagram_url,
     settings?.facebook_url,
     settings?.youtube_url,
@@ -26,46 +26,89 @@ export const SeoSchema: React.FC = () => {
     .map((u) => (typeof u === 'string' ? u.trim() : ''))
     .filter((u) => u.startsWith('http://') || u.startsWith('https://'));
 
-  const localBusinessSchema: Record<string, unknown> = {
+  const sameAs =
+    configuredSocials.length > 0
+      ? configuredSocials
+      : [...SITE_CONFIG.DEFAULT_SAME_AS];
+
+  const telephone = settings?.telefone_contato || SITE_CONFIG.DEFAULT_PHONE;
+  const email = settings?.email_contato || SITE_CONFIG.DEFAULT_EMAIL;
+
+  const graphSchema = {
     '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'LodgingBusiness'],
-    '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#organization`,
-    name: SITE_CONFIG.SITE_NAME,
-    alternateName: 'PradoAqui Rio São Francisco',
-    url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/`,
-    logo: `${SITE_CONFIG.PRODUCTION_DOMAIN}/icons/icon-512x512.png`,
-    image: SITE_CONFIG.DEFAULT_OG_IMAGE,
-    description:
-      'Ranchos exclusivos, pousadas e pacotes de pesca esportiva personalizados no Rio São Francisco em Três Marias/MG.',
-    telephone: settings?.telefone_contato || SITE_CONFIG.DEFAULT_PHONE,
-    email: settings?.email_contato || SITE_CONFIG.DEFAULT_EMAIL,
-    priceRange: '$$',
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: SITE_CONFIG.ADDRESS.locality,
-      addressRegion: SITE_CONFIG.ADDRESS.region,
-      addressCountry: SITE_CONFIG.ADDRESS.country,
-    },
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: SITE_CONFIG.ADDRESS.latitude,
-      longitude: SITE_CONFIG.ADDRESS.longitude,
-    },
-    areaServed: [
-      'Três Marias - MG',
-      'Rio São Francisco',
-      'Rio Paracatu',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#organization`,
+        name: SITE_CONFIG.SITE_NAME,
+        url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/icons/icon-512x512.png`,
+        },
+        email,
+        telephone,
+        sameAs,
+        contactPoint: {
+          '@type': 'ContactPoint',
+          telephone,
+          email,
+          contactType: 'customer service',
+          areaServed: 'BR',
+          availableLanguage: ['Portuguese', 'English'],
+        },
+      },
+      {
+        '@type': ['LocalBusiness', 'LodgingBusiness'],
+        '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#localbusiness`,
+        name: SITE_CONFIG.SITE_NAME,
+        alternateName: 'PradoAqui Rio São Francisco',
+        url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/`,
+        logo: `${SITE_CONFIG.PRODUCTION_DOMAIN}/icons/icon-512x512.png`,
+        image: SITE_CONFIG.DEFAULT_OG_IMAGE,
+        description:
+          'Ranchos exclusivos, pousadas e pacotes de pesca esportiva personalizados no Rio São Francisco em Três Marias/MG.',
+        telephone,
+        email,
+        priceRange: '$$',
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: SITE_CONFIG.ADDRESS.locality,
+          addressRegion: SITE_CONFIG.ADDRESS.region,
+          addressCountry: SITE_CONFIG.ADDRESS.country,
+        },
+        geo: {
+          '@type': 'GeoCoordinates',
+          latitude: SITE_CONFIG.ADDRESS.latitude,
+          longitude: SITE_CONFIG.ADDRESS.longitude,
+        },
+        areaServed: [
+          'Três Marias - MG',
+          'Rio São Francisco',
+          'Rio Paracatu',
+        ],
+        sameAs,
+        parentOrganization: {
+          '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#organization`,
+        },
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#website`,
+        url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/`,
+        name: `${SITE_CONFIG.SITE_NAME} — Rio São Francisco`,
+        inLanguage: 'pt-BR',
+        publisher: {
+          '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#organization`,
+        },
+      },
     ],
   };
-
-  if (sameAs.length > 0) {
-    localBusinessSchema.sameAs = sameAs;
-  }
 
   return (
     <Helmet>
       <script type="application/ld+json">
-        {JSON.stringify(localBusinessSchema)}
+        {JSON.stringify(graphSchema)}
       </script>
     </Helmet>
   );

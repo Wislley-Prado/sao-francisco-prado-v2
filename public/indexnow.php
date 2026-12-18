@@ -59,6 +59,8 @@ if (empty($urlList)) {
         $domain . '/calendario-de-pesca',
         $domain . '/nivel-da-represa',
         $domain . '/live',
+        $domain . '/sobre',
+        $domain . '/contato',
     ];
 
     foreach (fetchUrlsList($supabaseUrl . '/rest/v1/ranchos?disponivel=eq.true&select=slug,caracteristicas', $supabaseKey) as $r) {

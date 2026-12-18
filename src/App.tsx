@@ -43,6 +43,9 @@ const VendasIndex = lazyWithRetry(() => import("./pages/VendasIndex"));
 const PropriedadeDetalhes = lazyWithRetry(() => import("./pages/PropriedadeDetalhes"));
 const CalendarioPesca = lazyWithRetry(() => import("./pages/CalendarioPesca"));
 const NivelRepresa = lazyWithRetry(() => import("./pages/NivelRepresa"));
+const Sobre = lazyWithRetry(() => import("./pages/Sobre"));
+const Contato = lazyWithRetry(() => import("./pages/Contato"));
+const TermosUso = lazyWithRetry(() => import("./pages/TermosUso"));
 
 // Lazy load - admin pages
 const AdminLogin = lazyWithRetry(() => import("./pages/admin/Login"));
@@ -139,6 +142,9 @@ const App = () => {
                     <Route path="/venda/:slug" element={<PropriedadeDetalhes />} />
                     <Route path="/calendario-de-pesca" element={<CalendarioPesca />} />
                     <Route path="/nivel-da-represa" element={<NivelRepresa />} />
+                    <Route path="/sobre" element={<Sobre />} />
+                    <Route path="/contato" element={<Contato />} />
+                    <Route path="/termos-de-uso" element={<TermosUso />} />
                     <Route path="/pacote-vip" element={<PackageVip />} />
                     
                     {/* Admin Routes */}
