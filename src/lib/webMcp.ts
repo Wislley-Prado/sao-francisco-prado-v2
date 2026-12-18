@@ -19,6 +19,9 @@ declare global {
   interface Navigator {
     modelContext?: ModelContextApi;
   }
+  interface Document {
+    modelContext?: ModelContextApi;
+  }
 }
 
 declare module 'react' {
@@ -30,10 +33,23 @@ declare module 'react' {
 
 let registered = false;
 
+const registerOnTarget = (mc: ModelContextApi | undefined, tools: WebMcpToolDefinition[]) => {
+  if (!mc || typeof mc.registerTool !== 'function') return false;
+  for (const tool of tools) {
+    try {
+      mc.registerTool(tool);
+    } catch {
+      // Ignora caso o agente já tenha registrado a ferramenta
+    }
+  }
+  return true;
+};
+
 const registerAllTools = (): void => {
-  if (registered || typeof navigator === 'undefined') return;
-  const mc = navigator.modelContext;
-  if (!mc || typeof mc.registerTool !== 'function') return;
+  if (registered) return;
+  const navMc = typeof navigator !== 'undefined' ? navigator.modelContext : undefined;
+  const docMc = typeof document !== 'undefined' ? document.modelContext : undefined;
+  if (!navMc?.registerTool && !docMc?.registerTool) return;
 
   registered = true;
 
@@ -146,13 +162,8 @@ const registerAllTools = (): void => {
     },
   ];
 
-  for (const tool of tools) {
-    try {
-      mc.registerTool(tool);
-    } catch {
-      // Ignora caso o agente já tenha registrado a ferramenta
-    }
-  }
+  registerOnTarget(navMc, tools);
+  registerOnTarget(docMc, tools);
 };
 
 /**

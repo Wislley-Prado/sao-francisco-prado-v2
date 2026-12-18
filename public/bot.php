@@ -414,10 +414,45 @@ if ($status === 404) {
         <h1><?php echo h($h1); ?></h1>
         <p><?php echo h($description); ?></p>
         <?php echo $bodyHtml; ?>
+        <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
+            <input type="search" name="q" placeholder="Rancho, pousada ou pacote..." />
+            <select name="recurso">
+                <option value="ranchos">Ranchos para Aluguel</option>
+                <option value="pousadas">Pousadas</option>
+                <option value="pacotes">Pacotes de Pesca</option>
+                <option value="represa">Nível da Represa</option>
+                <option value="calendario">Calendário de Pesca</option>
+            </select>
+            <button type="submit">Buscar</button>
+        </form>
     </main>
     <footer>
         <p>© <?php echo date('Y'); ?> PradoAqui — Três Marias, Minas Gerais. | <a href="tel:+5538988320108"><?php echo h($phoneContact); ?></a> | <a href="mailto:<?php echo h($emailContact); ?>"><?php echo h($emailContact); ?></a></p>
     </footer>
+    <script>
+      (function() {
+        function reg() {
+          try {
+            var toolDef = {
+              name: 'consultar_pradoaqui',
+              description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
+              inputSchema: { type: 'object', properties: { recurso: { type: 'string', enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato'] } } },
+              execute: async function(args) {
+                var rotas = { ranchos: '/ranchos', pousadas: '/pousadas', pacotes: '/pacotes', represa: '/nivel-da-represa', calendario: '/calendario-de-pesca', contato: '/contato' };
+                return { url: 'https://pradoaqui.com.br' + (rotas[args && args.recurso ? args.recurso : 'ranchos'] || '/') };
+              }
+            };
+            if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+              navigator.modelContext.registerTool(toolDef);
+            }
+            if (typeof document !== 'undefined' && document.modelContext && typeof document.modelContext.registerTool === 'function') {
+              document.modelContext.registerTool(toolDef);
+            }
+          } catch (e) {}
+        }
+        reg();
+      })();
+    </script>
     <?php if ($status === 200): ?>
     <script>
         // Apenas redireciona caso um usuário humano interativo caia aqui por engano

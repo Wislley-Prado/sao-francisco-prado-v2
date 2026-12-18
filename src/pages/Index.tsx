@@ -49,6 +49,7 @@ const SectionSkeleton = () => (
 const Index = () => {
   const navigate = useNavigate();
   const [quickDest, setQuickDest] = useState('/pacotes');
+  const [quickQuery, setQuickQuery] = useState('');
   const ogImage = SITE_CONFIG.DEFAULT_OG_IMAGE;
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/`;
 
@@ -180,12 +181,24 @@ const Index = () => {
             method="get"
             onSubmit={(e) => {
               e.preventDefault();
-              navigate(quickDest);
+              const target = quickQuery.trim()
+                ? `${quickDest}?q=${encodeURIComponent(quickQuery.trim())}`
+                : quickDest;
+              navigate(target);
             }}
             toolname="buscar_pradoaqui"
             tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nível da represa ou calendário lunar no PradoAqui"
             className="flex flex-col sm:flex-row items-center justify-center gap-3"
           >
+            <input
+              type="search"
+              name="q"
+              aria-label="Termo de busca"
+              value={quickQuery}
+              onChange={(e) => setQuickQuery(e.target.value)}
+              placeholder="Ex: Dourado, Paracatu, rancho..."
+              className="w-full sm:w-56 h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900"
+            />
             <select
               name="recurso"
               aria-label="Escolher seção do PradoAqui"

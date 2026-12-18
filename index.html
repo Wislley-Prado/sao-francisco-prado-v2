@@ -191,13 +191,10 @@
           <a href="/termos-de-uso">Termos de Uso</a> |
           <a href="/terms">Terms of Use</a>
         </nav>
-        <form
-          action="/ranchos"
-          method="get"
-          toolname="buscar_pradoaqui"
-          tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui"
-        >
-          <label for="q-recurso">O que você procura?</label>
+        <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
+          <label for="q-input">Buscar:</label>
+          <input id="q-input" type="search" name="q" placeholder="Rancho, pousada ou pacote..." />
+          <label for="q-recurso">Seção:</label>
           <select id="q-recurso" name="recurso">
             <option value="ranchos">Ranchos para Aluguel</option>
             <option value="pousadas">Pousadas</option>
@@ -238,32 +235,36 @@
       (function() {
         function registerFallbackTool() {
           try {
-            if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
-              navigator.modelContext.registerTool({
-                name: 'consultar_pradoaqui',
-                description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
-                inputSchema: {
-                  type: 'object',
-                  properties: {
-                    recurso: {
-                      type: 'string',
-                      enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato']
-                    }
+            var toolDef = {
+              name: 'consultar_pradoaqui',
+              description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
+              inputSchema: {
+                type: 'object',
+                properties: {
+                  recurso: {
+                    type: 'string',
+                    enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato']
                   }
-                },
-                execute: async function(args) {
-                  var rotas = {
-                    ranchos: '/ranchos',
-                    pousadas: '/pousadas',
-                    pacotes: '/pacotes',
-                    represa: '/nivel-da-represa',
-                    calendario: '/calendario-de-pesca',
-                    contato: '/contato'
-                  };
-                  var key = args && args.recurso ? args.recurso : 'ranchos';
-                  return { url: 'https://pradoaqui.com.br' + (rotas[key] || '/') };
                 }
-              });
+              },
+              execute: async function(args) {
+                var rotas = {
+                  ranchos: '/ranchos',
+                  pousadas: '/pousadas',
+                  pacotes: '/pacotes',
+                  represa: '/nivel-da-represa',
+                  calendario: '/calendario-de-pesca',
+                  contato: '/contato'
+                };
+                var key = args && args.recurso ? args.recurso : 'ranchos';
+                return { url: 'https://pradoaqui.com.br' + (rotas[key] || '/') };
+              }
+            };
+            if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+              navigator.modelContext.registerTool(toolDef);
+            }
+            if (typeof document !== 'undefined' && document.modelContext && typeof document.modelContext.registerTool === 'function') {
+              document.modelContext.registerTool(toolDef);
             }
           } catch (e) {}
         }
