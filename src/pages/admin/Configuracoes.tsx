@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { Loader2, Save, Code2, TrendingUp, Webhook, AlertCircle, RefreshCw, Database, Clock, User, Share2, Phone, Mail, Facebook, Instagram, Youtube, Calendar, FileText, Link2, Trash2, HardDrive, Pause, Play, Image } from 'lucide-react';
+import { Loader2, Save, Code2, TrendingUp, Webhook, AlertCircle, RefreshCw, Database, Clock, User, Share2, Phone, Mail, Facebook, Instagram, Youtube, Calendar, FileText, Link2, Trash2, HardDrive, Pause, Play, Image, Globe, Copy, Send } from 'lucide-react';
+import { SITE_CONFIG } from '@/lib/constants';
 import { BrandImagesCard, ImageUploader } from '@/components/admin/configuracoes/BrandImagesCard';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -54,6 +55,7 @@ const Configuracoes = () => {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [submittingIndexNow, setSubmittingIndexNow] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [savingManual, setSavingManual] = useState(false);
   const [webhookPausado, setWebhookPausado] = useState(false);
@@ -1082,6 +1084,111 @@ const Configuracoes = () => {
                 Limpe apenas quando necessário forçar a atualização dos dados no site.
               </AlertDescription>
             </Alert>
+          </CardContent>
+        </Card>
+
+        {/* SEO Técnico, Sitemap & Bing / IndexNow */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Globe className="w-5 h-5" />
+              SEO, Sitemap e Bing / IndexNow (IA)
+            </CardTitle>
+            <CardDescription>
+              URLs oficiais para Google Search Console, Bing Webmaster Tools e notificações instantâneas IndexNow
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <Label>Sitemap XML Dinâmico</Label>
+                <div className="flex gap-2">
+                  <Input
+                    readOnly
+                    value={`${SITE_CONFIG.PRODUCTION_DOMAIN}/sitemap.xml`}
+                    className="font-mono text-xs"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${SITE_CONFIG.PRODUCTION_DOMAIN}/sitemap.xml`);
+                      toast.success('URL do Sitemap copiada!');
+                    }}
+                    title="Copiar URL do Sitemap"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Chave de Verificação IndexNow (Bing / IA)</Label>
+                <div className="flex gap-2">
+                  <Input
+                    readOnly
+                    value={`${SITE_CONFIG.PRODUCTION_DOMAIN}/${SITE_CONFIG.INDEXNOW_KEY}.txt`}
+                    className="font-mono text-xs"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${SITE_CONFIG.PRODUCTION_DOMAIN}/${SITE_CONFIG.INDEXNOW_KEY}.txt`);
+                      toast.success('URL da chave IndexNow copiada!');
+                    }}
+                    title="Copiar URL da chave IndexNow"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p className="text-xs text-muted-foreground max-w-2xl">
+                Sempre que publicar ou atualizar ranchos, pousadas, pacotes ou posts no blog, clique abaixo para notificar o Bing e buscadores compatíveis com IndexNow.
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={submittingIndexNow}
+                onClick={async () => {
+                  setSubmittingIndexNow(true);
+                  try {
+                    const res = await fetch('/indexnow.php', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({}),
+                    });
+                    const result = await res.json();
+                    if (!res.ok || !result.ok) {
+                      throw new Error(result.error || 'Falha ao enviar URLs ao IndexNow');
+                    }
+                    toast.success(`${result.submittedCount} URLs enviadas para Bing / IndexNow!`);
+                  } catch (err) {
+                    console.error('Erro IndexNow:', err);
+                    toast.error('IndexNow disponível após deploy no servidor (Hostinger).');
+                  } finally {
+                    setSubmittingIndexNow(false);
+                  }
+                }}
+              >
+                {submittingIndexNow ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Enviando...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4 mr-2" />
+                    Notificar Bing / IndexNow
+                  </>
+                )}
+              </Button>
+            </div>
           </CardContent>
         </Card>
 

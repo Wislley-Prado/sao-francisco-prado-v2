@@ -113,7 +113,15 @@ const RanchCard = ({ ranch }: RanchCardProps) => {
 
       <CardContent className="p-6">
         <div className="mb-4">
-          <h3 className="text-xl font-bold text-gray-900 mb-2">{name}</h3>
+          <h3 className="text-xl font-bold text-gray-900 mb-2">
+            {ranch?.slug ? (
+              <Link to={`/${tipo}/${ranch.slug}`} className="hover:text-rio-blue transition-colors">
+                {name}
+              </Link>
+            ) : (
+              name
+            )}
+          </h3>
           <div className="flex items-center text-gray-600 mb-2">
             <MapPin className="h-4 w-4 mr-1" />
             <span className="text-sm">{location}</span>
@@ -166,7 +174,11 @@ const RanchCard = ({ ranch }: RanchCardProps) => {
             </div>
           </div>
           {ranch?.slug && (
-            <Link to={`/${tipo}/${ranch.slug}`} className="w-full">
+            <Link
+              to={`/${tipo}/${ranch.slug}`}
+              className="w-full"
+              aria-label={`Ver detalhes de ${name}`}
+            >
               <Button 
                 className="w-full bg-primary hover:bg-primary/90 text-white"
                 disabled={!ranch?.available}

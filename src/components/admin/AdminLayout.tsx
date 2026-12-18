@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Outlet } from 'react-router-dom';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
@@ -13,6 +14,10 @@ const PageFallback = () => (
 export const AdminLayout = () => {
   return (
     <div className="min-h-screen bg-background flex w-full">
+      <Helmet>
+        <title>Painel Administrativo | PradoAqui</title>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       <AdminSidebar />
       <div className="flex-1 flex flex-col">
         <AdminHeader />

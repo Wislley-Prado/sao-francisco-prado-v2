@@ -5,12 +5,14 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Clock, Users, Star, Sparkles, CheckCircle, Package } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useTranslation } from 'react-i18next';
 import { PackageCardImage } from '@/components/packages/PackageCardImage';
 import { stripHtml } from '@/utils/textUtils';
+import { SITE_CONFIG } from '@/lib/constants';
 
 import { usePacotes, PacoteWithImages } from '@/hooks/useOptimizedData';
 
@@ -53,8 +55,21 @@ const PackagesIndexDynamic = () => {
     return Package;
   };
 
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/pacotes`;
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Pacotes de Pesca Personalizados | PradoAqui - Rio São Francisco</title>
+        <meta name="description" content="Escolha o pacote de pesca ideal no Rio São Francisco e Rio Paracatu. Hospedagem em rancho exclusivo, barco, guia e alimentação inclusos." />
+        <meta property="og:title" content="Pacotes de Pesca Personalizados | PradoAqui" />
+        <meta property="og:description" content="Pacotes completos de pesca esportiva em Três Marias/MG e Rio Paracatu." />
+        <meta property="og:image" content={SITE_CONFIG.DEFAULT_OG_IMAGE} />
+        <meta property="og:url" content={pageUrl} />
+        <meta name="twitter:title" content="Pacotes de Pesca Personalizados | PradoAqui" />
+        <meta name="twitter:image" content={SITE_CONFIG.DEFAULT_OG_IMAGE} />
+        <link rel="canonical" href={pageUrl} />
+      </Helmet>
       <Header />
 
       {/* Hero Section */}
@@ -138,7 +153,9 @@ const PackagesIndexDynamic = () => {
                           </div>
                         </div>
                         <h3 className="text-2xl font-bold text-foreground group-hover:text-primary transition-colors">
-                          {nome}
+                          <Link to={`/pacote/${pacote.slug}`} className="hover:underline">
+                            {nome}
+                          </Link>
                         </h3>
                       </div>
 
@@ -187,7 +204,7 @@ const PackagesIndexDynamic = () => {
                         </div>
 
                         <Button asChild className="w-full" size="lg">
-                          <Link to={`/pacote/${pacote.slug}`}>
+                          <Link to={`/pacote/${pacote.slug}`} aria-label={`Ver detalhes do pacote ${nome}`}>
                             {t('buttons.seeDetails')}
                           </Link>
                         </Button>

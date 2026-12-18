@@ -91,7 +91,9 @@ const FeaturedPackagesCarousel = ({ packages }: FeaturedPackagesCarouselProps) =
                         </div>
                       </div>
                       <h3 className="text-xl font-bold text-gray-900 mb-2">
-                        {pkg.title}
+                        <Link to={`/pacote/${pkg.slug}`} className="hover:text-rio-blue transition-colors">
+                          {pkg.title}
+                        </Link>
                       </h3>
                       <p className="text-gray-600 text-sm mb-4 line-clamp-2">
                         {stripHtml(pkg.description)}
@@ -126,9 +128,9 @@ const FeaturedPackagesCarousel = ({ packages }: FeaturedPackagesCarouselProps) =
                           } text-white shadow-lg`}
                           asChild
                         >
-                          <Link to={`/pacote/${pkg.slug}`}>
+                          <Link to={`/pacote/${pkg.slug}`} aria-label={`Ver pacote ${pkg.title}`}>
                             <Calendar className="mr-2 h-4 w-4" />
-                            Ver Mais
+                            Ver Pacote
                           </Link>
                         </Button>
                       </div>

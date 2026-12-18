@@ -1,7 +1,9 @@
 import { ReactNode } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { SITE_CONFIG } from '@/lib/constants';
 
 interface PackagePageLayoutProps {
   children: ReactNode;
@@ -14,6 +16,10 @@ export const PackagePageLayout = ({ children, sidebar, hero }: PackagePageLayout
 
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <meta name="robots" content="noindex, follow" />
+        <link rel="canonical" href={`${SITE_CONFIG.PRODUCTION_DOMAIN}/pacotes`} />
+      </Helmet>
       {/* Back Button */}
       <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-sm border-b border-border">
         <div className="container max-w-7xl mx-auto px-4 py-3">

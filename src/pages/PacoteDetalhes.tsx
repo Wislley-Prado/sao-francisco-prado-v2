@@ -39,6 +39,7 @@ import { toast } from 'sonner';
 import { usePacoteBySlug } from '@/hooks/useOptimizedData';
 import { ShareButtons } from '@/components/ShareButtons';
 import { SITE_CONFIG } from '@/lib/constants';
+import NotFound from './NotFound';
 import { useTranslation } from 'react-i18next';
 import { sanitizeHtml } from '@/utils/htmlSanitizer';
 import { decodeEscapedHtmlIfPresent, hasHtmlTags, stripHtml } from '@/utils/textUtils';
@@ -261,17 +262,13 @@ const PacoteDetalhes = () => {
   }
 
   if (!pacote) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <p className="text-muted-foreground">Pacote não encontrado</p>
-      </div>
-    );
+    return <NotFound />;
   }
 
   const tier = getTier();
   const badge = pacote.popular ? 'popular' : pacote.destaque ? 'destaque' : undefined;
 
-  const heroImage = mainImage || '/og-image.png';
+  const heroImage = mainImage || SITE_CONFIG.DEFAULT_OG_IMAGE;
   // Always use production domain for sharing URLs
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/pacote/${pacote.slug}`;
   const isShorts = pacote.video_youtube?.includes('/shorts/');

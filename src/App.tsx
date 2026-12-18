@@ -10,6 +10,7 @@ import { PWALifecycle } from "@/components/PWALifecycle";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import CookieConsent from "@/components/CookieConsent";
 import TrackingScripts from "@/components/TrackingScripts";
+import { SeoSchema } from "@/components/SeoSchema";
 import PageViewTracker from "@/components/PageViewTracker";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { PrivateRoute } from "@/components/admin/PrivateRoute";
@@ -111,6 +112,7 @@ const App = () => {
             <ScrollToTop />
             <PageViewTracker />
             <AuthProvider>
+              <SeoSchema />
               <TrackingScripts />
               <ErrorBoundary>
                 <Suspense fallback={<PageFallback />}>

@@ -56,7 +56,9 @@ const PackageCard = ({ pkg }: PackageCardProps) => {
           </div>
         </div>
         <CardTitle className="text-2xl font-bold mb-2 text-foreground group-hover:text-rio-blue transition-colors">
-          {pkg.title}
+          <Link to={packageRoute} className="hover:underline">
+            {pkg.title}
+          </Link>
         </CardTitle>
         <p className="text-gray-600 mb-4 line-clamp-3">{stripHtml(pkg.description)}</p>
 
@@ -94,9 +96,9 @@ const PackageCard = ({ pkg }: PackageCardProps) => {
           } text-white`}
           asChild
         >
-          <Link to={packageRoute}>
+          <Link to={packageRoute} aria-label={`Ver detalhes do pacote ${pkg.title}`}>
             <Calendar className="mr-2 h-4 w-4" />
-            Ver Detalhes
+            Ver Pacote {pkg.title}
           </Link>
         </Button>
       </CardContent>

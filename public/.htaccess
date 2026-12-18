@@ -1,28 +1,48 @@
-# React/Vite SPA fallback for Apache (Hostinger)
-# Sends all non-file/non-folder requests to index.html so React Router can handle routes
+# React/Vite SPA fallback & SEO routing for Apache (Hostinger)
 
 RewriteEngine On
 RewriteBase /
+ErrorDocument 404 /index.html
 
-# --- BOT PROXY START ---
-RewriteCond %{REQUEST_URI} ^/blog/ [NC]
-RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|whatsapp|twitterbot|pinterest|linkedinbot|vkShare|W3C_Validator|baiduspider|googlebot|bingbot|yandexbot|slackbot|discordbot|telegrambot) [NC]
+# 1. Redirect 301 de domínio alternativo / www / HTTP para https://pradoaqui.com.br
+RewriteCond %{HTTP_HOST} ^www\.pradoaqui\.com\.br$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^(?:www\.)?pradoaqui\.com$ [NC]
+RewriteRule ^(.*)$ https://pradoaqui.com.br/$1 [R=301,L]
+
+RewriteCond %{HTTP_HOST} ^pradoaqui\.com\.br$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+RewriteRule ^(.*)$ https://pradoaqui.com.br/$1 [R=301,L]
+
+# 2. Redirects 301 de endereços antigos para os novos
+RewriteRule ^pacotes-estaticos/?$ https://pradoaqui.com.br/pacotes [R=301,L,NC]
+RewriteRule ^pacote-vip/?$ https://pradoaqui.com.br/pacotes [R=301,L,NC]
+
+# 3. Sitemap XML dinâmico
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+
+# 4. SSR para buscadores, bots de IA e prévias sociais em todas as páginas públicas
+RewriteCond %{REQUEST_URI} !^/admin [NC]
+RewriteCond %{REQUEST_URI} !\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot|json|xml|txt|php|map)$ [NC]
+RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|whatsapp|twitterbot|pinterest|linkedinbot|vkShare|W3C_Validator|baiduspider|googlebot|bingbot|yandexbot|slackbot|discordbot|telegrambot|applebot|duckduckbot|oai-searchbot|gptbot|chatgpt-user|claudebot|perplexitybot) [NC]
 RewriteCond %{QUERY_STRING} !no_bot=1 [NC]
 RewriteRule ^ bot.php [L]
-# --- BOT PROXY END ---
 
-# 1. Se o arquivo ou diretório existe fisicamente, serve diretamente
+# 5. Se o arquivo ou diretório físico existe (exceto raiz "/" que serve index.html normalmente)
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-# 2. Se a requisição for para um asset estático (.js, .css, etc.) que NAO existe mais no servidor, retorna 404 em vez de index.html
+# 6. Asset estático inexistente -> 404 real
 RewriteCond %{REQUEST_URI} \.(js|css|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot|json|map)$ [NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ - [R=404,L]
 
-# 3. Para qualquer outra rota virtual de página SPA, reescreve para index.html
-RewriteRule ^ index.html [L]
+# 7. Rotas válidas da SPA -> index.html (status 200)
+RewriteRule ^(?:ranchos/?|rancho/[^/]+/?|pousadas/?|pousada/[^/]+/?|pacotes/?|pacote/[^/]+/?|blog/?|blog/[^/]+/?|vendas/?|venda/[^/]+/?|live/?|politica-privacidade/?|admin(?:/.*)?)$ index.html [L]
+
+# 8. Qualquer outra rota desconhecida -> HTTP 404 real (ErrorDocument serve a UI 404 do React)
+RewriteRule ^ - [R=404,L]
 
 # --- BROTLI & GZIP COMPRESSION FOR HOSTINGER / APACHE ---
 <IfModule mod_brotli.c>
@@ -35,17 +55,14 @@ RewriteRule ^ index.html [L]
 
 # --- BROWSER CACHING FOR HOSTINGER & SPA ANTI-WHITE-SCREEN ---
 <IfModule mod_headers.c>
-  # Manter conexao HTTP ativa para diminuir latencia do documento
   Header set Connection keep-alive
 
-  # NUNCA fazer cache de documentos HTML (index.html, *.html, sw.js, manifest.json, bot.php)
-  <FilesMatch "\.(html|htm|php)$|^(index\.html|sw\.js|registerSW\.js|manifest\.json|bot\.php)$">
+  <FilesMatch "\.(html|htm|php)$|^(index\.html|sw\.js|registerSW\.js|manifest\.json|bot\.php|sitemap\.php)$">
     Header set Cache-Control "no-cache, no-store, must-revalidate, max-age=0"
     Header set Pragma "no-cache"
     Header set Expires "0"
   </FilesMatch>
-  
-  # Assets compilados em JS/CSS, imagens e fontes possuem hash no nome e sao cacheados por 1 ano com seguranca
+
   <FilesMatch "\.(js|css|png|jpg|jpeg|gif|ico|svg|webp|avif|woff|woff2|ttf|eot|json)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
@@ -56,6 +73,7 @@ RewriteRule ^ index.html [L]
   ExpiresDefault "access plus 1 year"
   ExpiresByType text/html "access plus 0 seconds"
   ExpiresByType application/json "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 1 hour"
   ExpiresByType image/x-icon "access plus 1 year"
   ExpiresByType image/gif "access plus 1 year"
   ExpiresByType image/png "access plus 1 year"
@@ -66,4 +84,3 @@ RewriteRule ^ index.html [L]
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType font/woff "access plus 1 year"
 </IfModule>
-

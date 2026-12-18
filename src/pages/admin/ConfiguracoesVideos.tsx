@@ -222,7 +222,7 @@ const ConfiguracoesVideos = () => {
               Vídeo Institucional
             </CardTitle>
             <CardDescription>
-              URL do vídeo institucional/apresentação do Rancho Prado
+              URL do vídeo institucional/apresentação do PradoAqui
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

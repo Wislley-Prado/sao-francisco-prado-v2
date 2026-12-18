@@ -1,6 +1,8 @@
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import { SITE_CONFIG } from '@/lib/constants';
 import { Shield, Eye, Database, Lock, UserCheck, Mail, Calendar, Cookie } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -84,8 +86,16 @@ const PrivacyPolicy = () => {
     }
   ];
 
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/politica-privacidade`;
+
   return (
     <div className="min-h-screen bg-background">
+      <Helmet>
+        <title>Política de Privacidade | PradoAqui</title>
+        <meta name="description" content="Política de privacidade e proteção de dados (LGPD) da plataforma PradoAqui." />
+        <meta property="og:url" content={pageUrl} />
+        <link rel="canonical" href={pageUrl} />
+      </Helmet>
       <Header />
       
       {/* Hero Section */}

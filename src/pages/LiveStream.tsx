@@ -9,10 +9,12 @@ import StreamInfo from '@/components/StreamInfo';
 import StreamControls from '@/components/StreamControls';
 import { ArrowLeft, Radio, Waves, Info, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 import { useWeatherData } from '@/hooks/useWeatherData';
 import { useDamData } from '@/hooks/useDamData';
 import { getVisibilityText } from '@/utils/weatherUtils';
 import Footer from '@/components/Footer';
+import { SITE_CONFIG } from '@/lib/constants';
 
 const LiveStream = () => {
   const { data: weatherData, isLoading: weatherLoading } = useWeatherData();
@@ -23,8 +25,19 @@ const LiveStream = () => {
   const currentVisibility = weatherData?.current?.visibility ? getVisibilityText(weatherData.current.visibility) : '--';
   const damLevel = damData?.volume_util_percentual ? parseFloat(damData.volume_util_percentual).toFixed(0) : '--';
 
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/live`;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-rio-blue/5 to-water-green/5">
+      <Helmet>
+        <title>Transmissão ao Vivo do Rio São Francisco | PradoAqui</title>
+        <meta name="description" content="Acompanhe a transmissão ao vivo do Rio São Francisco em Três Marias/MG, condições climáticas, vento e nível da represa em tempo real." />
+        <meta property="og:title" content="Transmissão ao Vivo do Rio São Francisco | PradoAqui" />
+        <meta property="og:description" content="Câmera ao vivo, clima e nível da represa de Três Marias em tempo real." />
+        <meta property="og:image" content={SITE_CONFIG.DEFAULT_OG_IMAGE} />
+        <meta property="og:url" content={pageUrl} />
+        <link rel="canonical" href={pageUrl} />
+      </Helmet>
       {/* Header Compacto */}
       <div className="bg-rio-blue text-white p-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between">

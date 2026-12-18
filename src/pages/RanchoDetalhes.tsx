@@ -29,6 +29,7 @@ import RanchCard from '@/components/RanchCard';
 import { SITE_CONFIG } from '@/lib/constants';
 import { invalidateCache } from '@/lib/cacheService';
 import { getRanchoTipo } from '@/lib/ranchoCategory';
+import NotFound from './NotFound';
 
 const amenityIcons: { [key: string]: React.ReactNode } = {
   'Wi-Fi': <Wifi className="h-5 w-5" />,
@@ -153,13 +154,6 @@ const RanchoDetalhes = () => {
 
   const whatsappNumber = rancho?.telefone_whatsapp || "5531999999999";
 
-  // Redirect if rancho not found
-  useEffect(() => {
-    if (!loading && !rancho) {
-      navigate('/');
-    }
-  }, [loading, rancho, navigate]);
-
   // Registrar visualização da página
   useRanchoAnalytics(rancho?.id || "", "visualizacao");
 
@@ -261,10 +255,10 @@ const RanchoDetalhes = () => {
   }
 
   if (!rancho) {
-    return null;
+    return <NotFound />;
   }
 
-  const mainImage = rancho.imagens.find(img => img.principal)?.url || rancho.imagens[0]?.url || '/og-image.png';
+  const mainImage = rancho.imagens.find(img => img.principal)?.url || rancho.imagens[0]?.url || SITE_CONFIG.DEFAULT_OG_IMAGE;
   // Always use production domain for sharing URLs
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/${isPousada ? 'pousada' : 'rancho'}/${slug}`;
 

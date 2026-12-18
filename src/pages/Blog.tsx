@@ -118,10 +118,11 @@ const Blog = () => {
         <meta name="description" content={t('labels.blogHelmetDesc', 'Dicas, novidades e informações sobre pesca no Rio São Francisco. Aprenda técnicas, conheça os melhores pontos e fique por dentro das novidades.')} />
         <meta property="og:title" content={t('labels.blogHelmetTitle', 'Blog PradoAqui | Dicas de Pesca')} />
         <meta property="og:description" content={t('labels.blogHeroSub', 'Dicas, novidades e informações sobre pesca no Rio São Francisco')} />
-        <meta property="og:image" content="/og-image.png" />
-        <meta property="og:url" content="https://pradoaqui.com/blog" />
+        <meta property="og:image" content="https://pradoaqui.com.br/og-image.png" />
+        <meta property="og:url" content="https://pradoaqui.com.br/blog" />
         <meta name="twitter:title" content={t('labels.blogHelmetTitle', 'Blog PradoAqui | Dicas de Pesca')} />
-        <meta name="twitter:image" content="/og-image.png" />
+        <meta name="twitter:image" content="https://pradoaqui.com.br/og-image.png" />
+        <link rel="canonical" href="https://pradoaqui.com.br/blog" />
       </Helmet>
 
       <Header />

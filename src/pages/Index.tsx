@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import LazySection from '@/components/LazySection';
 
 import { lazyWithRetry } from '@/utils/lazyWithRetry';
+import { SITE_CONFIG } from '@/lib/constants';
 
 class SectionErrorBoundary extends React.Component<{ children: React.ReactNode; fallback?: React.ReactNode }, { hasError: boolean }> {
   state = { hasError: false };
@@ -45,7 +46,8 @@ const SectionSkeleton = () => (
 );
 
 const Index = () => {
-  const ogImage = '/og-image.png';
+  const ogImage = SITE_CONFIG.DEFAULT_OG_IMAGE;
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/`;
 
   return (
     <div className="min-h-screen">
@@ -55,9 +57,10 @@ const Index = () => {
         <meta property="og:title" content="PradoAqui | Rio São Francisco ao Vivo" />
         <meta property="og:description" content="Sua experiência de pesca no Rio São Francisco começa aqui! Ranchos exclusivos e pacotes personalizados em Três Marias/MG." />
         <meta property="og:image" content={ogImage} />
-        <meta property="og:url" content="https://pradoaqui.com" />
+        <meta property="og:url" content={pageUrl} />
         <meta name="twitter:title" content="PradoAqui | Rio São Francisco ao Vivo" />
         <meta name="twitter:image" content={ogImage} />
+        <link rel="canonical" href={pageUrl} />
       </Helmet>
       <Header />
       <HeroSection />

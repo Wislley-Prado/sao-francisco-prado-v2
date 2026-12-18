@@ -21,6 +21,7 @@ import { ShareButtons } from '@/components/ShareButtons';
 import PropriedadeCard from '@/components/PropriedadeCard';
 import { SITE_CONFIG } from '@/lib/constants';
 import { useTranslation } from 'react-i18next';
+import NotFound from './NotFound';
 
 // Mapping common characteristics to icons
 const charIcons: { [key: string]: React.ReactNode } = {
@@ -80,13 +81,6 @@ const PropriedadeDetalhes = () => {
       .slice(0, 3);
   }, [allPropriedades, propriedade]);
 
-  // Redirect if not found
-  useEffect(() => {
-    if (!loading && !propriedade) {
-      navigate('/vendas');
-    }
-  }, [loading, propriedade, navigate]);
-
   const defaultNumber = siteSettings?.whatsapp_numero || "5538988320108";
   const rawPhone = propriedade?.whatsapp_contato || propriedade?.telefone_contato || defaultNumber;
   const phone = rawPhone.replace(/\D/g, '');
@@ -123,10 +117,10 @@ const PropriedadeDetalhes = () => {
   }
 
   if (!propriedade) {
-    return null;
+    return <NotFound />;
   }
 
-  const mainImage = propriedade.imagens?.[0] || '/og-image.png';
+  const mainImage = propriedade.imagens?.[0] || SITE_CONFIG.DEFAULT_OG_IMAGE;
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/venda/${slug}`;
 
   return (

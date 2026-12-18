@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PropriedadesVendaSection from '@/components/PropriedadesVendaSection';
 import { useTranslation } from 'react-i18next';
+import { SITE_CONFIG } from '@/lib/constants';
 
 const VendasIndex = () => {
   const { t } = useTranslation();
@@ -22,7 +23,8 @@ const VendasIndex = () => {
     staleTime: 0,
   });
 
-  const ogImage = (settings as { og_image_url?: string })?.og_image_url || '/og-image.png';
+  const ogImage = (settings as { og_image_url?: string })?.og_image_url || SITE_CONFIG.DEFAULT_OG_IMAGE;
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/vendas`;
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -32,9 +34,10 @@ const VendasIndex = () => {
         <meta property="og:title" content={t('labels.vendasOgTitle', 'Oportunidades de Compra | PradoAqui')} />
         <meta property="og:description" content={t('labels.vendasOgDesc', 'Invista no seu lazer: lotes, terrenos e ranchos à venda com localização privilegiada no Rio São Francisco.')} />
         <meta property="og:image" content={ogImage} />
-        <meta property="og:url" content="https://pradoaqui.com/vendas" />
+        <meta property="og:url" content={pageUrl} />
         <meta name="twitter:title" content={`${t('labels.vendasTitle', 'Imóveis, Lotes e Ranchos à Venda')} | PradoAqui`} />
         <meta name="twitter:image" content={ogImage} />
+        <link rel="canonical" href={pageUrl} />
       </Helmet>
 
       <Header />

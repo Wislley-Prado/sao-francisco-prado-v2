@@ -57,7 +57,7 @@ export const AdminSidebar = () => {
             <Fish className="w-6 h-6 text-primary" />
           </div>
           <div>
-            <h1 className="font-bold text-lg text-foreground">Rancho Prado</h1>
+            <h1 className="font-bold text-lg text-foreground">PradoAqui</h1>
             <p className="text-xs text-muted-foreground">Painel Admin</p>
           </div>
         </Link>

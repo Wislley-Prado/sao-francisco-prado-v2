@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RanchosSection from '@/components/RanchosSection';
 import ErrorBoundary from '@/components/ErrorBoundary';
+import { SITE_CONFIG } from '@/lib/constants';
 
 const RanchosIndex = () => {
   const { data: settings } = useQuery({
@@ -25,7 +26,8 @@ const RanchosIndex = () => {
     staleTime: 0,
   });
 
-  const ogImage = (settings as { og_image_url?: string })?.og_image_url || '/og-image.png';
+  const ogImage = (settings as { og_image_url?: string })?.og_image_url || SITE_CONFIG.DEFAULT_OG_IMAGE;
+  const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/ranchos`;
 
   return (
     <ErrorBoundary>
@@ -36,9 +38,10 @@ const RanchosIndex = () => {
           <meta property="og:title" content="Ranchos para Aluguel | PradoAqui" />
           <meta property="og:description" content="Localização privilegiada e estrutura completa para pescarias em Três Marias/MG." />
           <meta property="og:image" content={ogImage} />
-          <meta property="og:url" content="https://pradoaqui.com/ranchos" />
+          <meta property="og:url" content={pageUrl} />
           <meta name="twitter:title" content="Ranchos para Aluguel | PradoAqui" />
           <meta name="twitter:image" content={ogImage} />
+          <link rel="canonical" href={pageUrl} />
         </Helmet>
 
         <Header />
