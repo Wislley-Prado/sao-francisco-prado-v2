@@ -215,16 +215,16 @@ const Footer = () => {
               {settings?.copyright_text || `© 2026 PradoAqui. ${t('footer.copyright', 'Todos os direitos reservados.')}`}
             </div>
             <div className="flex flex-wrap justify-center md:justify-end gap-x-6 gap-y-2 text-sm">
-              <Link to="/sobre" className="text-gray-300 hover:text-rio-blue transition-colors">
+              <Link to="/about" aria-label="About PradoAqui" className="text-gray-300 hover:text-rio-blue transition-colors">
                 Sobre
               </Link>
-              <Link to="/contato" className="text-gray-300 hover:text-rio-blue transition-colors">
+              <Link to="/contact" aria-label="Contact PradoAqui" className="text-gray-300 hover:text-rio-blue transition-colors">
                 {t('labels.contact')}
               </Link>
-              <Link to="/politica-privacidade" className="text-gray-300 hover:text-rio-blue transition-colors">
+              <Link to="/politica-privacidade" aria-label="Privacy Policy" className="text-gray-300 hover:text-rio-blue transition-colors">
                 {t('labels.privacyPolicy')}
               </Link>
-              <Link to="/termos-de-uso" className="text-gray-300 hover:text-rio-blue transition-colors">
+              <Link to="/terms" aria-label="Terms of Use" className="text-gray-300 hover:text-rio-blue transition-colors">
                 {t('labels.termsOfUse')}
               </Link>
               <a href="#cookies" className="text-gray-300 hover:text-rio-blue transition-colors" onClick={e => {

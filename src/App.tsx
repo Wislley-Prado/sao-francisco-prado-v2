@@ -143,8 +143,13 @@ const App = () => {
                     <Route path="/calendario-de-pesca" element={<CalendarioPesca />} />
                     <Route path="/nivel-da-represa" element={<NivelRepresa />} />
                     <Route path="/sobre" element={<Sobre />} />
+                    <Route path="/about" element={<Sobre />} />
                     <Route path="/contato" element={<Contato />} />
+                    <Route path="/contact" element={<Contato />} />
+                    <Route path="/politica-privacidade" element={<PrivacyPolicy />} />
+                    <Route path="/privacy" element={<PrivacyPolicy />} />
                     <Route path="/termos-de-uso" element={<TermosUso />} />
+                    <Route path="/terms" element={<TermosUso />} />
                     <Route path="/pacote-vip" element={<PackageVip />} />
                     
                     {/* Admin Routes */}

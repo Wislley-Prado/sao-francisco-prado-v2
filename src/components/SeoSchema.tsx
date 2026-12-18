@@ -6,7 +6,7 @@ import { SITE_CONFIG } from '@/lib/constants';
 
 /**
  * Injeta o schema JSON-LD multi-tipo (@graph: Organization, LocalBusiness/LodgingBusiness, WebSite)
- * com sameAs, telephone e email dinâmicos a partir de site_settings_public.
+ * com todos os campos recomendados preenchidos (address, geo, openingHoursSpecification, sameAs, contato).
  */
 export const SeoSchema: React.FC = () => {
   const { pathname } = useLocation();
@@ -34,6 +34,35 @@ export const SeoSchema: React.FC = () => {
   const telephone = settings?.telefone_contato || SITE_CONFIG.DEFAULT_PHONE;
   const email = settings?.email_contato || SITE_CONFIG.DEFAULT_EMAIL;
 
+  const postalAddress = {
+    '@type': 'PostalAddress',
+    streetAddress: 'Av. Beira Rio, s/n - Região da Represa',
+    addressLocality: SITE_CONFIG.ADDRESS.locality,
+    addressRegion: SITE_CONFIG.ADDRESS.region,
+    postalCode: '39205-000',
+    addressCountry: SITE_CONFIG.ADDRESS.country,
+  };
+
+  const openingHoursSpecification = [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: '08:00',
+      closes: '20:00',
+    },
+  ];
+
+  const description =
+    'Ranchos exclusivos para aluguel, pousadas parceiras e pacotes de pesca esportiva tudo incluso no Rio São Francisco e Rio Paracatu em Três Marias/MG.';
+
   const graphSchema = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -41,13 +70,17 @@ export const SeoSchema: React.FC = () => {
         '@type': 'Organization',
         '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#organization`,
         name: SITE_CONFIG.SITE_NAME,
+        alternateName: 'PradoAqui Rio São Francisco',
+        description,
         url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/`,
         logo: {
           '@type': 'ImageObject',
           url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/icons/icon-512x512.png`,
         },
+        image: SITE_CONFIG.DEFAULT_OG_IMAGE,
         email,
         telephone,
+        address: postalAddress,
         sameAs,
         contactPoint: {
           '@type': 'ContactPoint',
@@ -66,22 +99,17 @@ export const SeoSchema: React.FC = () => {
         url: `${SITE_CONFIG.PRODUCTION_DOMAIN}/`,
         logo: `${SITE_CONFIG.PRODUCTION_DOMAIN}/icons/icon-512x512.png`,
         image: SITE_CONFIG.DEFAULT_OG_IMAGE,
-        description:
-          'Ranchos exclusivos, pousadas e pacotes de pesca esportiva personalizados no Rio São Francisco em Três Marias/MG.',
+        description,
         telephone,
         email,
         priceRange: '$$',
-        address: {
-          '@type': 'PostalAddress',
-          addressLocality: SITE_CONFIG.ADDRESS.locality,
-          addressRegion: SITE_CONFIG.ADDRESS.region,
-          addressCountry: SITE_CONFIG.ADDRESS.country,
-        },
+        address: postalAddress,
         geo: {
           '@type': 'GeoCoordinates',
           latitude: SITE_CONFIG.ADDRESS.latitude,
           longitude: SITE_CONFIG.ADDRESS.longitude,
         },
+        openingHoursSpecification,
         areaServed: [
           'Três Marias - MG',
           'Rio São Francisco',

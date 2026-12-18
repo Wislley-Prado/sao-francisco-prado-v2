@@ -128,9 +128,13 @@ $staticDocs = [
     '/nivel-da-represa' => "# Nível da Represa de Três Marias Hoje\n\nCota, volume útil %, afluência e defluência CEMIG em {$domain}/nivel-da-represa.\n",
     '/live' => "# Transmissão ao Vivo do Rio São Francisco\n\nAssista ao vivo em {$domain}/live.\n",
     '/sobre' => "# Sobre o PradoAqui\n\nPlataforma de hospedagem, pacotes de pesca e dados em tempo real em Três Marias/MG ({$domain}/sobre).\n",
+    '/about' => "# Sobre o PradoAqui\n\nPlataforma de hospedagem, pacotes de pesca e dados em tempo real em Três Marias/MG ({$domain}/sobre).\n",
     '/contato' => "# Contato PradoAqui\n\nTelefone: [+55 (38) 98832-0108](tel:+5538988320108) | E-mail: [contato@pradoaqui.com.br](mailto:contato@pradoaqui.com.br)\n",
+    '/contact' => "# Contato PradoAqui\n\nTelefone: [+55 (38) 98832-0108](tel:+5538988320108) | E-mail: [contato@pradoaqui.com.br](mailto:contato@pradoaqui.com.br)\n",
     '/politica-privacidade' => "# Política de Privacidade\n\nConsulte nossas regras de privacidade e LGPD em {$domain}/politica-privacidade.\n",
+    '/privacy' => "# Política de Privacidade\n\nConsulte nossas regras de privacidade e LGPD em {$domain}/politica-privacidade.\n",
     '/termos-de-uso' => "# Termos de Uso\n\nConsulte os termos gerais de uso em {$domain}/termos-de-uso.\n",
+    '/terms' => "# Termos de Uso\n\nConsulte os termos gerais de uso em {$domain}/termos-de-uso.\n",
 ];
 
 if (isset($staticDocs[$path])) {

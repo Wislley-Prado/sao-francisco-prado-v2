@@ -21,13 +21,16 @@ declare global {
   }
 }
 
+declare module 'react' {
+  interface FormHTMLAttributes<T> {
+    toolname?: string;
+    tooldescription?: string;
+  }
+}
+
 let registered = false;
 
-/**
- * Registra ferramentas públicas somente-leitura para agentes no navegador via WebMCP
- * (navigator.modelContext.registerTool) ao carregar a página.
- */
-export const initWebMcpTools = (): void => {
+const registerAllTools = (): void => {
   if (registered || typeof navigator === 'undefined') return;
   const mc = navigator.modelContext;
   if (!mc || typeof mc.registerTool !== 'function') return;
@@ -149,5 +152,17 @@ export const initWebMcpTools = (): void => {
     } catch {
       // Ignora caso o agente já tenha registrado a ferramenta
     }
+  }
+};
+
+/**
+ * Registra ferramentas públicas somente-leitura para agentes no navegador via WebMCP
+ * imediatamente, em DOMContentLoaded e em load.
+ */
+export const initWebMcpTools = (): void => {
+  registerAllTools();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('DOMContentLoaded', registerAllTools);
+    window.addEventListener('load', registerAllTools);
   }
 };

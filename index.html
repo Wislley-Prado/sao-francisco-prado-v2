@@ -63,13 +63,24 @@
             "@type": "Organization",
             "@id": "https://pradoaqui.com.br/#organization",
             "name": "PradoAqui",
+            "alternateName": "PradoAqui Rio São Francisco",
+            "description": "Ranchos exclusivos para aluguel, pousadas parceiras e pacotes de pesca esportiva tudo incluso no Rio São Francisco e Rio Paracatu em Três Marias/MG.",
             "url": "https://pradoaqui.com.br/",
             "logo": {
               "@type": "ImageObject",
               "url": "https://pradoaqui.com.br/icons/icon-512x512.png"
             },
+            "image": "https://pradoaqui.com.br/og-image.png",
             "email": "contato@pradoaqui.com.br",
             "telephone": "+55 (38) 98832-0108",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Av. Beira Rio, s/n - Região da Represa",
+              "addressLocality": "Três Marias",
+              "addressRegion": "MG",
+              "postalCode": "39205-000",
+              "addressCountry": "BR"
+            },
             "sameAs": [
               "https://www.instagram.com/pradoaqui",
               "https://www.facebook.com/pradoaqui",
@@ -91,6 +102,7 @@
             "name": "PradoAqui",
             "alternateName": "PradoAqui Rio São Francisco",
             "url": "https://pradoaqui.com.br/",
+            "logo": "https://pradoaqui.com.br/icons/icon-512x512.png",
             "image": "https://pradoaqui.com.br/og-image.png",
             "description": "Ranchos exclusivos para aluguel, pousadas parceiras e pacotes de pesca esportiva tudo incluso no Rio São Francisco e Rio Paracatu em Três Marias/MG.",
             "telephone": "+55 (38) 98832-0108",
@@ -98,8 +110,10 @@
             "priceRange": "$$",
             "address": {
               "@type": "PostalAddress",
+              "streetAddress": "Av. Beira Rio, s/n - Região da Represa",
               "addressLocality": "Três Marias",
               "addressRegion": "MG",
+              "postalCode": "39205-000",
               "addressCountry": "BR"
             },
             "geo": {
@@ -107,6 +121,15 @@
               "latitude": -18.2056,
               "longitude": -45.2422
             },
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                "opens": "08:00",
+                "closes": "20:00"
+              }
+            ],
+            "areaServed": ["Três Marias - MG", "Rio São Francisco", "Rio Paracatu"],
             "sameAs": [
               "https://www.instagram.com/pradoaqui",
               "https://www.facebook.com/pradoaqui",
@@ -160,10 +183,30 @@
           <a href="/nivel-da-represa">Nível da Represa de Três Marias</a> |
           <a href="/live">Rio São Francisco ao Vivo</a> |
           <a href="/sobre">Sobre o PradoAqui</a> |
+          <a href="/about">About</a> |
           <a href="/contato">Contato</a> |
+          <a href="/contact">Contact</a> |
           <a href="/politica-privacidade">Política de Privacidade</a> |
-          <a href="/termos-de-uso">Termos de Uso</a>
+          <a href="/privacy">Privacy Policy</a> |
+          <a href="/termos-de-uso">Termos de Uso</a> |
+          <a href="/terms">Terms of Use</a>
         </nav>
+        <form
+          action="/ranchos"
+          method="get"
+          toolname="buscar_pradoaqui"
+          tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui"
+        >
+          <label for="q-recurso">O que você procura?</label>
+          <select id="q-recurso" name="recurso">
+            <option value="ranchos">Ranchos para Aluguel</option>
+            <option value="pousadas">Pousadas</option>
+            <option value="pacotes">Pacotes de Pesca</option>
+            <option value="represa">Nível da Represa</option>
+            <option value="calendario">Calendário de Pesca</option>
+          </select>
+          <button type="submit">Buscar</button>
+        </form>
         <footer>
           <p>
             Contato:
@@ -193,35 +236,42 @@
     <!-- WebMCP inline fallback para agentes no navegador -->
     <script>
       (function() {
-        try {
-          if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
-            navigator.modelContext.registerTool({
-              name: 'consultar_pradoaqui',
-              description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
-              inputSchema: {
-                type: 'object',
-                properties: {
-                  recurso: {
-                    type: 'string',
-                    enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato']
+        function registerFallbackTool() {
+          try {
+            if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+              navigator.modelContext.registerTool({
+                name: 'consultar_pradoaqui',
+                description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
+                inputSchema: {
+                  type: 'object',
+                  properties: {
+                    recurso: {
+                      type: 'string',
+                      enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato']
+                    }
                   }
+                },
+                execute: async function(args) {
+                  var rotas = {
+                    ranchos: '/ranchos',
+                    pousadas: '/pousadas',
+                    pacotes: '/pacotes',
+                    represa: '/nivel-da-represa',
+                    calendario: '/calendario-de-pesca',
+                    contato: '/contato'
+                  };
+                  var key = args && args.recurso ? args.recurso : 'ranchos';
+                  return { url: 'https://pradoaqui.com.br' + (rotas[key] || '/') };
                 }
-              },
-              execute: async function(args) {
-                var rotas = {
-                  ranchos: '/ranchos',
-                  pousadas: '/pousadas',
-                  pacotes: '/pacotes',
-                  represa: '/nivel-da-represa',
-                  calendario: '/calendario-de-pesca',
-                  contato: '/contato'
-                };
-                var key = args && args.recurso ? args.recurso : 'ranchos';
-                return { url: 'https://pradoaqui.com.br' + (rotas[key] || '/') };
-              }
-            });
-          }
-        } catch (e) {}
+              });
+            }
+          } catch (e) {}
+        }
+        registerFallbackTool();
+        if (typeof window !== 'undefined') {
+          window.addEventListener('DOMContentLoaded', registerFallbackTool);
+          window.addEventListener('load', registerFallbackTool);
+        }
       })();
     </script>
   </body>

@@ -1,5 +1,6 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
+import { useNavigate } from 'react-router-dom';
 import Header from '@/components/Header';
 import HeroSection from '@/components/HeroSection';
 import WhatsAppButton from '@/components/WhatsAppButton';
@@ -46,6 +47,8 @@ const SectionSkeleton = () => (
 );
 
 const Index = () => {
+  const navigate = useNavigate();
+  const [quickDest, setQuickDest] = useState('/pacotes');
   const ogImage = SITE_CONFIG.DEFAULT_OG_IMAGE;
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/`;
 
@@ -166,6 +169,46 @@ const Index = () => {
           </Suspense>
         </SectionErrorBoundary>
       </LazySection>
+
+      <section className="py-10 bg-gray-50 border-t border-gray-200">
+        <div className="max-w-3xl mx-auto px-4 text-center space-y-4">
+          <h2 className="text-xl font-bold text-gray-900">
+            Busca Rápida no PradoAqui
+          </h2>
+          <form
+            action={quickDest}
+            method="get"
+            onSubmit={(e) => {
+              e.preventDefault();
+              navigate(quickDest);
+            }}
+            toolname="buscar_pradoaqui"
+            tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nível da represa ou calendário lunar no PradoAqui"
+            className="flex flex-col sm:flex-row items-center justify-center gap-3"
+          >
+            <select
+              name="recurso"
+              aria-label="Escolher seção do PradoAqui"
+              value={quickDest}
+              onChange={(e) => setQuickDest(e.target.value)}
+              className="w-full sm:w-72 h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900"
+            >
+              <option value="/pacotes">Pacotes de Pesca Tudo Incluso</option>
+              <option value="/ranchos">Ranchos para Aluguel</option>
+              <option value="/pousadas">Pousadas Parceiras</option>
+              <option value="/nivel-da-represa">Nível da Represa de Três Marias</option>
+              <option value="/calendario-de-pesca">Calendário Lunar de Pesca</option>
+              <option value="/vendas">Imóveis e Ranchos à Venda</option>
+            </select>
+            <button
+              type="submit"
+              className="w-full sm:w-auto h-11 px-6 rounded-lg bg-rio-blue hover:bg-rio-blue/90 text-white font-semibold text-sm transition-colors"
+            >
+              Acessar Agora
+            </button>
+          </form>
+        </div>
+      </section>
 
       <WhatsAppButton />
       <Footer />
