@@ -75,7 +75,7 @@ RewriteRule ^ - [R=404,L]
 
   # RFC 8288 Link headers + Content-Signal + Vary para descoberta por Agentes de IA
   <FilesMatch "^(index\.html|bot\.php)$">
-    Header set Link "</llms.txt>; rel=\"alternate\"; type=\"text/plain\"; title=\"LLMs.txt\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"Markdown\", </.well-known/mcp/server-card.json>; rel=\"mcp-server-card\"; type=\"application/json\""
+    Header set Link '</llms.txt>; rel="alternate"; type="text/plain"; title="LLMs.txt", </index.md>; rel="alternate"; type="text/markdown"; title="Markdown", </.well-known/mcp/server-card.json>; rel="mcp-server-card"; type="application/json"'
     Header set Content-Signal "search=yes, ai-input=yes, ai-train=no"
     Header merge Vary "Accept"
   </FilesMatch>

@@ -194,6 +194,7 @@ const Index = () => {
               type="search"
               name="q"
               aria-label="Termo de busca"
+              toolparamdescription="Termo opcional para filtrar ranchos, pousadas, pacotes ou rios"
               value={quickQuery}
               onChange={(e) => setQuickQuery(e.target.value)}
               placeholder="Ex: Dourado, Paracatu, rancho..."
@@ -202,6 +203,7 @@ const Index = () => {
             <select
               name="recurso"
               aria-label="Escolher seção do PradoAqui"
+              toolparamdescription="Secao do PradoAqui para abrir: pacotes, ranchos, pousadas, represa, calendario ou vendas"
               value={quickDest}
               onChange={(e) => setQuickDest(e.target.value)}
               className="w-full sm:w-72 h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm text-gray-900"

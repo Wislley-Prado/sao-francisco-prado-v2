@@ -5,14 +5,29 @@ import { SITE_CONFIG } from '@/lib/constants';
 
 interface WebMcpToolDefinition {
   name: string;
+  title?: string;
   description: string;
   inputSchema: Record<string, unknown>;
+  outputSchema?: Record<string, unknown>;
+  annotations?: { readOnlyHint?: boolean };
+  execute: (args: Record<string, unknown>) => Promise<unknown>;
+}
+
+interface ToolManagerSpecDefinition {
+  name: string;
+  naturalLanguageProperties: {
+    title?: string;
+    description: string;
+    inputSchema: Record<string, unknown>;
+    outputSchema?: Record<string, unknown>;
+    annotations?: { readOnlyHint?: boolean };
+  };
   execute: (args: Record<string, unknown>) => Promise<unknown>;
 }
 
 interface ModelContextApi {
-  registerTool?: (tool: WebMcpToolDefinition) => void;
-  provideContext?: (ctx: { tools: WebMcpToolDefinition[] }) => void;
+  registerTool?: (tool: WebMcpToolDefinition | ToolManagerSpecDefinition) => unknown;
+  provideContext?: (ctx: { tools: WebMcpToolDefinition[] }) => unknown;
 }
 
 declare global {
@@ -22,6 +37,9 @@ declare global {
   interface Document {
     modelContext?: ModelContextApi;
   }
+  interface Window {
+    toolManager?: ModelContextApi;
+  }
 }
 
 declare module 'react' {
@@ -29,15 +47,39 @@ declare module 'react' {
     toolname?: string;
     tooldescription?: string;
   }
+  interface InputHTMLAttributes<T> {
+    toolparamdescription?: string;
+  }
+  interface SelectHTMLAttributes<T> {
+    toolparamdescription?: string;
+  }
 }
 
-let registered = false;
+const registeredSurfaces = new WeakSet<object>();
 
-const registerOnTarget = (mc: ModelContextApi | undefined, tools: WebMcpToolDefinition[]) => {
-  if (!mc || typeof mc.registerTool !== 'function') return false;
+const registerOnSurface = (
+  mc: ModelContextApi | undefined,
+  tools: WebMcpToolDefinition[],
+  useSpecFormat = false
+) => {
+  if (!mc || typeof mc.registerTool !== 'function' || registeredSurfaces.has(mc)) return false;
+  registeredSurfaces.add(mc);
   for (const tool of tools) {
     try {
-      mc.registerTool(tool);
+      const payload: WebMcpToolDefinition | ToolManagerSpecDefinition = useSpecFormat
+        ? {
+            name: tool.name,
+            naturalLanguageProperties: {
+              title: tool.title,
+              description: tool.description,
+              inputSchema: tool.inputSchema,
+              outputSchema: tool.outputSchema ?? { type: 'object' },
+              annotations: tool.annotations,
+            },
+            execute: tool.execute,
+          }
+        : tool;
+      void Promise.resolve(mc.registerTool(payload)).catch(() => {});
     } catch {
       // Ignora caso o agente já tenha registrado a ferramenta
     }
@@ -45,17 +87,14 @@ const registerOnTarget = (mc: ModelContextApi | undefined, tools: WebMcpToolDefi
   return true;
 };
 
-const registerAllTools = (): void => {
-  if (registered) return;
-  const navMc = typeof navigator !== 'undefined' ? navigator.modelContext : undefined;
-  const docMc = typeof document !== 'undefined' ? document.modelContext : undefined;
-  if (!navMc?.registerTool && !docMc?.registerTool) return;
+let cachedTools: WebMcpToolDefinition[] | null = null;
 
-  registered = true;
-
-  const tools: WebMcpToolDefinition[] = [
+const getTools = (): WebMcpToolDefinition[] => {
+  if (cachedTools) return cachedTools;
+  cachedTools = [
     {
       name: 'buscar_hospedagens',
+      title: 'Buscar ranchos e pousadas no PradoAqui',
       description:
         'Lista ranchos e pousadas disponíveis para aluguel no Rio São Francisco e região de Três Marias/MG.',
       inputSchema: {
@@ -68,6 +107,8 @@ const registerAllTools = (): void => {
           },
         },
       },
+      outputSchema: { type: 'object' },
+      annotations: { readOnlyHint: true },
       execute: async (args) => {
         const filtro = typeof args?.tipo === 'string' ? args.tipo : 'todos';
         const { data, error } = await supabase
@@ -96,12 +137,15 @@ const registerAllTools = (): void => {
     },
     {
       name: 'listar_pacotes_pesca',
+      title: 'Listar pacotes de pesca esportiva',
       description:
         'Lista os pacotes de pesca esportiva ativos (tudo incluso) com preços, duração e links oficiais no PradoAqui.',
       inputSchema: {
         type: 'object',
         properties: {},
       },
+      outputSchema: { type: 'object' },
+      annotations: { readOnlyHint: true },
       execute: async () => {
         const { data, error } = await supabase
           .from('pacotes')
@@ -123,12 +167,15 @@ const registerAllTools = (): void => {
     },
     {
       name: 'consultar_nivel_represa',
+      title: 'Consultar nível da Represa de Três Marias',
       description:
         'Retorna o nível atual (cota), volume útil %, afluência e defluência da Represa de Três Marias (CEMIG).',
       inputSchema: {
         type: 'object',
         properties: {},
       },
+      outputSchema: { type: 'object' },
+      annotations: { readOnlyHint: true },
       execute: async () => {
         const { data, error } = await supabase
           .from('dam_data')
@@ -146,12 +193,15 @@ const registerAllTools = (): void => {
     },
     {
       name: 'consultar_calendario_lunar',
+      title: 'Consultar calendário lunar de pesca',
       description:
         'Consulta a fase da lua atual, iluminação e próximas fases para planejamento de pesca no Rio São Francisco.',
       inputSchema: {
         type: 'object',
         properties: {},
       },
+      outputSchema: { type: 'object' },
+      annotations: { readOnlyHint: true },
       execute: async () => {
         const lunar = getCurrentLunarPhase(new Date());
         return {
@@ -161,9 +211,19 @@ const registerAllTools = (): void => {
       },
     },
   ];
+  return cachedTools;
+};
 
-  registerOnTarget(navMc, tools);
-  registerOnTarget(docMc, tools);
+const registerAllTools = (): void => {
+  const tm = typeof window !== 'undefined' ? window.toolManager : undefined;
+  const navMc = typeof navigator !== 'undefined' ? navigator.modelContext : undefined;
+  const docMc = typeof document !== 'undefined' ? document.modelContext : undefined;
+  if (!tm?.registerTool && !navMc?.registerTool && !docMc?.registerTool) return;
+
+  const tools = getTools();
+  registerOnSurface(tm, tools, true);
+  registerOnSurface(docMc, tools, false);
+  registerOnSurface(navMc, tools, false);
 };
 
 /**

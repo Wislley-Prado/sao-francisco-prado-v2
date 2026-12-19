@@ -415,8 +415,8 @@ if ($status === 404) {
         <p><?php echo h($description); ?></p>
         <?php echo $bodyHtml; ?>
         <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
-            <input type="search" name="q" placeholder="Rancho, pousada ou pacote..." />
-            <select name="recurso">
+            <input type="search" name="q" placeholder="Rancho, pousada ou pacote..." toolparamdescription="Termo opcional para filtrar ranchos, pousadas, pacotes ou rios" />
+            <select name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa ou calendario">
                 <option value="ranchos">Ranchos para Aluguel</option>
                 <option value="pousadas">Pousadas</option>
                 <option value="pacotes">Pacotes de Pesca</option>
@@ -433,20 +433,34 @@ if ($status === 404) {
       (function() {
         function reg() {
           try {
-            var toolDef = {
-              name: 'consultar_pradoaqui',
-              description: 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.',
-              inputSchema: { type: 'object', properties: { recurso: { type: 'string', enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato'] } } },
-              execute: async function(args) {
-                var rotas = { ranchos: '/ranchos', pousadas: '/pousadas', pacotes: '/pacotes', represa: '/nivel-da-represa', calendario: '/calendario-de-pesca', contato: '/contato' };
-                return { url: 'https://pradoaqui.com.br' + (rotas[args && args.recurso ? args.recurso : 'ranchos'] || '/') };
-              }
+            var execFn = async function(args) {
+              var rotas = { ranchos: '/ranchos', pousadas: '/pousadas', pacotes: '/pacotes', represa: '/nivel-da-represa', calendario: '/calendario-de-pesca', contato: '/contato' };
+              return { url: 'https://pradoaqui.com.br' + (rotas[args && args.recurso ? args.recurso : 'ranchos'] || '/') };
             };
-            if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
-              navigator.modelContext.registerTool(toolDef);
+            var desc = 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.';
+            var inSchema = { type: 'object', properties: { recurso: { type: 'string', enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato'], description: 'Secao oficial do PradoAqui a consultar.' } } };
+            var flatTool = {
+              name: 'consultar_pradoaqui',
+              title: 'Consultar links oficiais do PradoAqui',
+              description: desc,
+              inputSchema: inSchema,
+              outputSchema: { type: 'object' },
+              annotations: { readOnlyHint: true },
+              execute: execFn
+            };
+            var specTool = {
+              name: 'consultar_pradoaqui',
+              naturalLanguageProperties: { title: flatTool.title, description: desc, inputSchema: inSchema, outputSchema: flatTool.outputSchema, annotations: flatTool.annotations },
+              execute: execFn
+            };
+            if (typeof window !== 'undefined' && window.toolManager && typeof window.toolManager.registerTool === 'function') {
+              Promise.resolve(window.toolManager.registerTool(specTool)).catch(function() {});
             }
             if (typeof document !== 'undefined' && document.modelContext && typeof document.modelContext.registerTool === 'function') {
-              document.modelContext.registerTool(toolDef);
+              Promise.resolve(document.modelContext.registerTool(flatTool)).catch(function() {});
+            }
+            if (typeof navigator !== 'undefined' && navigator.modelContext && typeof navigator.modelContext.registerTool === 'function') {
+              Promise.resolve(navigator.modelContext.registerTool(flatTool)).catch(function() {});
             }
           } catch (e) {}
         }
