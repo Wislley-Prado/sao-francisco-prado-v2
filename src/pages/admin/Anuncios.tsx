@@ -13,7 +13,7 @@ import {
   TableRow 
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { Plus, Pencil, Trash, Search, Eye, EyeOff, Star, BarChart } from 'lucide-react';
+import { Plus, Pencil, Trash, Search, Eye, EyeOff, Star, BarChart, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
@@ -51,6 +51,7 @@ export default function Anuncios() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchAnuncios();
@@ -114,6 +115,60 @@ export default function Anuncios() {
     } catch (error) {
       console.error('Erro ao atualizar status:', error);
       toast.error('Erro ao atualizar status');
+    }
+  };
+
+  const handleDuplicate = async (id: string) => {
+    setDuplicatingId(id);
+    try {
+      const { data: source, error: fetchError } = await supabase
+        .from('anuncios')
+        .select('titulo, subtitulo, descricao, imagem_url, link_url, texto_botao, tipo, posicao, destaque, ordem, duracao_exibicao, data_inicio, data_fim, custom_html, imovel_area, imovel_unidade_area, imovel_preco, imovel_localizacao')
+        .eq('id', id)
+        .single();
+
+      if (fetchError || !source) throw fetchError || new Error('Anúncio não encontrado');
+
+      const { data: created, error: insertError } = await supabase
+        .from('anuncios')
+        .insert({
+          titulo: `${source.titulo} (Cópia)`,
+          subtitulo: source.subtitulo,
+          descricao: source.descricao,
+          imagem_url: source.imagem_url,
+          link_url: source.link_url,
+          texto_botao: source.texto_botao,
+          tipo: source.tipo,
+          posicao: source.posicao,
+          ativo: false,
+          destaque: source.destaque,
+          ordem: source.ordem,
+          duracao_exibicao: source.duracao_exibicao,
+          data_inicio: source.data_inicio,
+          data_fim: source.data_fim,
+          custom_html: source.custom_html,
+          imovel_area: source.imovel_area,
+          imovel_unidade_area: source.imovel_unidade_area,
+          imovel_preco: source.imovel_preco,
+          imovel_localizacao: source.imovel_localizacao,
+          visualizacoes: 0,
+          cliques: 0,
+        })
+        .select('id')
+        .single();
+
+      if (insertError || !created) throw insertError || new Error('Falha ao duplicar anúncio');
+
+      invalidateCacheByPrefix('anuncios_all');
+      queryClient.invalidateQueries({ queryKey: ['anuncios'] });
+
+      toast.success('Anúncio duplicado como inativo! Escolha a nova posição e ative quando quiser.');
+      navigate(`/admin/anuncios/editar/${created.id}`);
+    } catch (error) {
+      console.error('Erro ao duplicar anúncio:', error);
+      toast.error('Erro ao duplicar anúncio');
+    } finally {
+      setDuplicatingId(null);
     }
   };
 
@@ -303,7 +358,19 @@ export default function Anuncios() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        onClick={() => handleDuplicate(anuncio.id)}
+                        disabled={duplicatingId === anuncio.id}
+                        title="Duplicar anúncio"
+                        aria-label="Duplicar anúncio"
+                      >
+                        <Copy className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         onClick={() => navigate(`/admin/anuncios/editar/${anuncio.id}`)}
+                        title="Editar anúncio"
+                        aria-label="Editar anúncio"
                       >
                         <Pencil className="w-4 h-4" />
                       </Button>
