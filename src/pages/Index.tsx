@@ -70,7 +70,7 @@ const Index = () => {
       <HeroSection />
 
       {/* Anúncios topo */}
-      <LazySection fallback={null} rootMargin="100px">
+      <LazySection fallback={null} rootMargin="50px">
         <SectionErrorBoundary fallback={null}>
           <Suspense fallback={null}>
             <AnunciosSection posicao="topo" />
@@ -79,7 +79,7 @@ const Index = () => {
       </LazySection>
 
       {/* Dados em tempo real */}
-      <LazySection fallback={<SectionSkeleton />} rootMargin="300px" id="represa">
+      <LazySection fallback={<SectionSkeleton />} rootMargin="80px" id="represa">
         <SectionErrorBoundary fallback={null}>
           <Suspense fallback={<SectionSkeleton />}>
             <DamInfo />

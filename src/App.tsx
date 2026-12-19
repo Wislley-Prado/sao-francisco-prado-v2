@@ -1,15 +1,10 @@
-import React, { Suspense } from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
+import React, { Suspense, useEffect, useState } from "react";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { PWALifecycle } from "@/components/PWALifecycle";
 import { ScrollToTop } from "@/components/ScrollToTop";
-import CookieConsent from "@/components/CookieConsent";
-import TrackingScripts from "@/components/TrackingScripts";
 import { SeoSchema } from "@/components/SeoSchema";
 import PageViewTracker from "@/components/PageViewTracker";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -18,11 +13,48 @@ import Index from "./pages/Index";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
 import { lazyWithRetry } from "@/utils/lazyWithRetry";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
 
-const RealtimeSubscriber = () => {
-  useSupabaseRealtime();
-  return null;
+const Toaster = lazyWithRetry(() => import("@/components/ui/toaster").then((m) => ({ default: m.Toaster })));
+const Sonner = lazyWithRetry(() => import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })));
+const PWALifecycle = lazyWithRetry(() => import("@/components/PWALifecycle").then((m) => ({ default: m.PWALifecycle })));
+const CookieConsent = lazyWithRetry(() => import("@/components/CookieConsent"));
+const TrackingScripts = lazyWithRetry(() => import("@/components/TrackingScripts"));
+const RealtimeSubscriber = lazyWithRetry(() =>
+  import("@/hooks/useSupabaseRealtime").then((m) => ({
+    default: function RealtimeRunner() {
+      m.useSupabaseRealtime();
+      return null;
+    },
+  }))
+);
+
+const useDeferredBoot = (delayMs = 2200) => {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let idleId: number | undefined;
+    const trigger = () => {
+      if (!cancelled) setReady(true);
+    };
+    const timer = window.setTimeout(() => {
+      if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+        idleId = window.requestIdleCallback(trigger, { timeout: 1000 });
+      } else {
+        trigger();
+      }
+    }, delayMs);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      if (idleId !== undefined && typeof window !== "undefined" && "cancelIdleCallback" in window) {
+        window.cancelIdleCallback(idleId);
+      }
+    };
+  }, [delayMs]);
+
+  return ready;
 };
 
 // Lazy load - public secondary pages
@@ -104,21 +136,37 @@ const PageFallback = () => (
 );
 
 const App = () => {
+  const deferredReady = useDeferredBoot(2200);
+
   return (
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
-        <RealtimeSubscriber />
+        {deferredReady && (
+          <Suspense fallback={null}>
+            <RealtimeSubscriber />
+          </Suspense>
+        )}
         <ThemeProvider>
           <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <PWALifecycle />
+            <Suspense fallback={null}>
+              <Toaster />
+              <Sonner />
+            </Suspense>
+            {deferredReady && (
+              <Suspense fallback={null}>
+                <PWALifecycle />
+              </Suspense>
+            )}
             <BrowserRouter>
             <ScrollToTop />
             <PageViewTracker />
             <AuthProvider>
               <SeoSchema />
-              <TrackingScripts />
+              {deferredReady && (
+                <Suspense fallback={null}>
+                  <TrackingScripts />
+                </Suspense>
+              )}
               <ErrorBoundary>
                 <Suspense fallback={<PageFallback />}>
                   <Routes>
@@ -203,7 +251,11 @@ const App = () => {
                   </Routes>
                 </Suspense>
               </ErrorBoundary>
-              <CookieConsent />
+              {deferredReady && (
+                <Suspense fallback={null}>
+                  <CookieConsent />
+                </Suspense>
+              )}
             </AuthProvider>
           </BrowserRouter>
         </TooltipProvider>

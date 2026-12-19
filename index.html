@@ -10,9 +10,10 @@
     <!-- Performance Optimization: Resource Hints -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=optional" media="print" onload="this.media='all'" />
     <link rel="preconnect" href="https://img.youtube.com" crossorigin />
     <link rel="dns-prefetch" href="https://img.youtube.com" />
+    <link rel="preload" as="image" href="https://img.youtube.com/vi/vGVZlO0lrpQ/hqdefault.jpg" fetchpriority="high" />
     
     <!-- Anti-Cache Meta Tags para garantir HTML sempre 100% atualizado -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
@@ -168,50 +169,65 @@
     <link rel="dns-prefetch" href="https://api.openweathermap.org" />
   </head>
 
-  <body>
+  <body style="margin:0;background:#fff">
     <div id="root">
-      <main style="max-width:960px;margin:0 auto;padding:24px;font-family:Inter,system-ui,sans-serif;color:#0f172a">
-        <h1>PradoAqui — Pesca no Rio São Francisco em Três Marias/MG</h1>
-        <p>Sua experiência de pesca no Rio São Francisco começa aqui. Ranchos exclusivos para aluguel, pousadas parceiras, pacotes de pescaria personalizados, transmissão ao vivo e nível da represa em tempo real.</p>
-        <nav aria-label="Navegação principal">
-          <a href="/ranchos">Ranchos para Aluguel no Rio São Francisco</a> |
-          <a href="/pousadas">Pousadas em Três Marias</a> |
-          <a href="/pacotes">Pacotes de Pesca Tudo Incluso</a> |
-          <a href="/vendas">Imóveis e Ranchos à Venda</a> |
-          <a href="/blog">Blog de Pesca</a> |
-          <a href="/calendario-de-pesca">Calendário Lunar de Pesca</a> |
-          <a href="/nivel-da-represa">Nível da Represa de Três Marias</a> |
-          <a href="/live">Rio São Francisco ao Vivo</a> |
-          <a href="/sobre">Sobre o PradoAqui</a> |
-          <a href="/about">About</a> |
-          <a href="/contato">Contato</a> |
-          <a href="/contact">Contact</a> |
-          <a href="/politica-privacidade">Política de Privacidade</a> |
-          <a href="/privacy">Privacy Policy</a> |
-          <a href="/termos-de-uso">Termos de Uso</a> |
-          <a href="/terms">Terms of Use</a>
-        </nav>
-        <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
-          <label for="q-input">Buscar:</label>
-          <input id="q-input" type="search" name="q" placeholder="Rancho, pousada ou pacote..." toolparamdescription="Termo opcional para filtrar ranchos, pousadas, pacotes ou rios" />
-          <label for="q-recurso">Seção:</label>
-          <select id="q-recurso" name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa ou calendario">
-            <option value="ranchos">Ranchos para Aluguel</option>
-            <option value="pousadas">Pousadas</option>
-            <option value="pacotes">Pacotes de Pesca</option>
-            <option value="represa">Nível da Represa</option>
-            <option value="calendario">Calendário de Pesca</option>
-          </select>
-          <button type="submit">Buscar</button>
-        </form>
-        <footer>
+      <div style="min-height:100vh;font-family:Inter,system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#219EBC 0%,#52B788 100%);color:#fff">
+        <header style="background:#219EBC;padding:16px;box-shadow:0 4px 12px rgba(0,0,0,.1)">
+          <div style="max-width:1280px;margin:0 auto;display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:1.35rem;color:#fff">PradoAqui — Rio São Francisco</strong>
+            <a href="/pacotes" style="color:#fff;text-decoration:none;font-size:.9rem;font-weight:600;border:1px solid rgba(255,255,255,.5);padding:6px 12px;border-radius:6px">Pacotes &amp; Ranchos</a>
+          </div>
+        </header>
+        <main style="max-width:1280px;margin:0 auto;padding:24px 16px">
+          <div style="max-width:560px;margin:0 auto 24px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <strong style="font-size:1rem;color:#fff">Rio São Francisco ao Vivo</strong>
+              <span style="font-size:.75rem;color:#fff">● LIVE</span>
+            </div>
+            <img src="https://img.youtube.com/vi/vGVZlO0lrpQ/hqdefault.jpg" alt="Vídeo do Rio São Francisco" width="560" height="315" fetchpriority="high" decoding="async" style="width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;background:#000" />
+          </div>
+          <h1 style="font-size:1.875rem;line-height:1.2;margin:0 0 12px;color:#fff">Sua Experiência de Pesca no Rio São Francisco Começa Aqui</h1>
+          <p style="font-size:1rem;line-height:1.6;color:#dbeafe;margin:0 0 24px">Ranchos exclusivos para aluguel, pousadas parceiras, pacotes de pescaria personalizados, transmissão ao vivo e nível da represa em tempo real em Três Marias/MG.</p>
+        </main>
+        <footer style="max-width:1280px;margin:0 auto;padding:16px;font-size:.85rem;color:#e0f2fe">
+          <nav aria-label="Navegação principal" style="margin-bottom:12px">
+            <a href="/ranchos" style="color:#fff">Ranchos para Aluguel no Rio São Francisco</a> |
+            <a href="/pousadas" style="color:#fff">Pousadas em Três Marias</a> |
+            <a href="/pacotes" style="color:#fff">Pacotes de Pesca Tudo Incluso</a> |
+            <a href="/vendas" style="color:#fff">Imóveis e Ranchos à Venda</a> |
+            <a href="/blog" style="color:#fff">Blog de Pesca</a> |
+            <a href="/calendario-de-pesca" style="color:#fff">Calendário Lunar de Pesca</a> |
+            <a href="/nivel-da-represa" style="color:#fff">Nível da Represa de Três Marias</a> |
+            <a href="/live" style="color:#fff">Rio São Francisco ao Vivo</a> |
+            <a href="/sobre" style="color:#fff">Sobre o PradoAqui</a> |
+            <a href="/about" style="color:#fff">About</a> |
+            <a href="/contato" style="color:#fff">Contato</a> |
+            <a href="/contact" style="color:#fff">Contact</a> |
+            <a href="/politica-privacidade" style="color:#fff">Política de Privacidade</a> |
+            <a href="/privacy" style="color:#fff">Privacy Policy</a> |
+            <a href="/termos-de-uso" style="color:#fff">Termos de Uso</a> |
+            <a href="/terms" style="color:#fff">Terms of Use</a>
+          </nav>
+          <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
+            <label for="q-input">Buscar:</label>
+            <input id="q-input" type="search" name="q" placeholder="Rancho, pousada ou pacote..." toolparamdescription="Termo opcional para filtrar ranchos, pousadas, pacotes ou rios" />
+            <label for="q-recurso">Seção:</label>
+            <select id="q-recurso" name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa ou calendario">
+              <option value="ranchos">Ranchos para Aluguel</option>
+              <option value="pousadas">Pousadas</option>
+              <option value="pacotes">Pacotes de Pesca</option>
+              <option value="represa">Nível da Represa</option>
+              <option value="calendario">Calendário de Pesca</option>
+            </select>
+            <button type="submit">Buscar</button>
+          </form>
           <p>
             Contato:
-            <a href="tel:+5538988320108">(38) 98832-0108</a> |
-            <a href="mailto:contato@pradoaqui.com.br">contato@pradoaqui.com.br</a>
+            <a href="tel:+5538988320108" style="color:#fff">(38) 98832-0108</a> |
+            <a href="mailto:contato@pradoaqui.com.br" style="color:#fff">contato@pradoaqui.com.br</a>
           </p>
         </footer>
-      </main>
+      </div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
 

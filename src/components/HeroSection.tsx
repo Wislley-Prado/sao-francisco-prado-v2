@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,6 +8,18 @@ import { useDamData } from '@/hooks/useDamData';
 import { useVideoSettings, extractYouTubeId } from '@/hooks/useVideoSettings';
 import { useTranslation } from 'react-i18next';
 
+const HERO_VIDEO_CACHE_KEY = 'prado_hero_video_url';
+
+const getCachedHeroVideoUrl = (): string | null => {
+  try {
+    return typeof window !== 'undefined' && window.localStorage
+      ? window.localStorage.getItem(HERO_VIDEO_CACHE_KEY)
+      : null;
+  } catch {
+    return null;
+  }
+};
+
 const HeroSection = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -16,12 +28,21 @@ const HeroSection = () => {
   const { settings } = useVideoSettings();
   const [showVideo, setShowVideo] = useState(false);
 
+  const effectiveVideoUrl = settings?.youtube_video_url ?? getCachedHeroVideoUrl();
 
+  useEffect(() => {
+    if (!settings?.youtube_video_url) return;
+    try {
+      window.localStorage?.setItem(HERO_VIDEO_CACHE_KEY, settings.youtube_video_url);
+    } catch {
+      // Ignora erro de quota/privacidade em storage
+    }
+  }, [settings?.youtube_video_url]);
 
-  const videoId = settings?.youtube_video_url 
-    ? extractYouTubeId(settings.youtube_video_url)
+  const videoId = effectiveVideoUrl
+    ? extractYouTubeId(effectiveVideoUrl)
     : 'vGVZlO0lrpQ';
-  const isShorts = settings?.youtube_video_url?.includes('/shorts/') || false;
+  const isShorts = effectiveVideoUrl?.includes('/shorts/') || false;
   
   const temperature = weatherData?.current.temperature || 24;
   const damLevel = damData?.volume_util_percentual ? parseFloat(damData.volume_util_percentual).toFixed(1) : '86.0';
@@ -39,7 +60,7 @@ const HeroSection = () => {
 
   return <section id="home" className="relative min-h-screen bg-river-gradient flex items-center overflow-hidden">
       <div className="absolute inset-0 opacity-10">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzR2LTRINHY0aC00djJoNHY0aDJWNmg0VjRoLTR6bTAtMzBWMGgtMnY0aC00djJoNHY0aDJWNmg0VjRoLTR6TTYgMzR2LTRINHY0SDB2Mmg0djRoMnYtNGg0di0ySDZ6TTYgNFYwSDR2NEgwdjJoNHY0aDJWNmg0VjRINnoiLz48L2c+PC9nPjwvc3ZnPg==')] animate-wave"></div>
+        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzR2LTRINHY0aC00djJoNHY0aDJWNmg0VjRoLTR6bTAtMzBWMGgtMnY0aC00djJoNHY0aDJWNmg0VjRoLTR6TTYgMzR2LTRINHY0SDB2Mmg0djRoMnYtNGg0di0ySDZ6TTYgNFYwSDR2NEgwdjJoNHY0aDJWNmg0VjRINnoiLz48L2c+PC9nPjwvc3ZnPg==')]"></div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
@@ -117,29 +138,29 @@ const HeroSection = () => {
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 sm:gap-4 text-white text-xs sm:text-sm">
-                    <div>
-                      <p className="opacity-80">{t('labels.weatherWater')}</p>
-                      <p className="font-semibold">{temperature}°C</p>
+                    <div className="min-w-0">
+                      <p className="opacity-80 truncate">{t('labels.weatherWater')}</p>
+                      <p className="font-semibold truncate">{temperature}°C</p>
                     </div>
-                    <div>
-                      <p className="opacity-80">{t('labels.weatherDam')}</p>
-                      <p className="font-semibold">{damLevel}%</p>
+                    <div className="min-w-0">
+                      <p className="opacity-80 truncate">{t('labels.weatherDam')}</p>
+                      <p className="font-semibold truncate">{damLevel}%</p>
                     </div>
-                    <div>
-                      <p className="opacity-80">{t('labels.weatherConditions')}</p>
-                      <p className="font-semibold text-sand-beige capitalize">{t(`conditions.${conditions.toLowerCase()}`, conditions)}</p>
+                    <div className="min-w-0">
+                      <p className="opacity-80 truncate">{t('labels.weatherConditions')}</p>
+                      <p className="font-semibold text-sand-beige capitalize truncate">{t(`conditions.${conditions.toLowerCase()}`, conditions)}</p>
                     </div>
-                    <div>
-                      <p className="opacity-80">{t('labels.weatherWind')}</p>
-                      <p className="font-semibold">{windSpeed} km/h</p>
+                    <div className="min-w-0">
+                      <p className="opacity-80 truncate">{t('labels.weatherWind')}</p>
+                      <p className="font-semibold truncate">{windSpeed} km/h</p>
                     </div>
-                    <div>
-                      <p className="opacity-80">{t('labels.weatherSunrise')}</p>
-                      <p className="font-semibold text-sunset-orange">{sunrise}</p>
+                    <div className="min-w-0">
+                      <p className="opacity-80 truncate">{t('labels.weatherSunrise')}</p>
+                      <p className="font-semibold text-sunset-orange truncate">{sunrise}</p>
                     </div>
-                    <div>
-                      <p className="opacity-80">{t('labels.weatherSunset')}</p>
-                      <p className="font-semibold text-sunset-orange">{sunset}</p>
+                    <div className="min-w-0">
+                      <p className="opacity-80 truncate">{t('labels.weatherSunset')}</p>
+                      <p className="font-semibold text-sunset-orange truncate">{sunset}</p>
                     </div>
                   </div>
                 </div>
