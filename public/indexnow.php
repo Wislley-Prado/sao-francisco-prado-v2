@@ -58,6 +58,7 @@ if (empty($urlList)) {
         $domain . '/blog',
         $domain . '/calendario-de-pesca',
         $domain . '/nivel-da-represa',
+        $domain . '/previsao-do-tempo',
         $domain . '/live',
         $domain . '/sobre',
         $domain . '/contato',

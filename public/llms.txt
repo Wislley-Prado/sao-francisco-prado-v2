@@ -18,6 +18,7 @@
 
 ## Ferramentas em Tempo Real para Pescadores
 - [Nível da Represa de Três Marias Hoje](https://pradoaqui.com.br/nivel-da-represa): Cota atual, volume útil (%), afluência, defluência e histórico oficial da CEMIG.
+- [Previsão do Tempo em Três Marias para Pesca](https://pradoaqui.com.br/previsao-do-tempo): Temperatura atual, vento, pressão atmosférica, previsão de 7 dias e índice para pescaria.
 - [Calendário Lunar de Pesca](https://pradoaqui.com.br/calendario-de-pesca): Fase da lua atual, próximas viradas lunares (2025–2028) e melhores horários para pescar.
 - [Transmissão ao Vivo do Rio São Francisco](https://pradoaqui.com.br/live): Câmera ao vivo e condições climáticas em Três Marias/MG.
 - [Blog de Pesca PradoAqui](https://pradoaqui.com.br/blog): Artigos, dicas técnicas de pesca esportiva, espécies e guias locais.

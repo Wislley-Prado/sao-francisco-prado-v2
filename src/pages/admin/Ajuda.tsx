@@ -850,6 +850,7 @@ const Ajuda = () => {
               <li><strong>Lateral:</strong> Barra lateral do Blog</li>
               <li><strong>Patrocinado — Calendário de Pesca:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/calendario-de-pesca</code></li>
               <li><strong>Patrocinado — Nível da Represa:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/nivel-da-represa</code></li>
+              <li><strong>Patrocinado — Previsão do Tempo:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/previsao-do-tempo</code></li>
             </ul>
           </div>
 
@@ -1099,7 +1100,16 @@ const Ajuda = () => {
             </ul>
           </div>
 
-          <Badge variant="secondary">Dados Meteorológicos em Tempo Real</Badge>
+          <div className="space-y-2">
+            <h4 className="font-semibold">📍 Onde Aparece e Bloco Patrocinado:</h4>
+            <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
+              <li><strong>Na Home:</strong> Seção de clima integrada na página inicial.</li>
+              <li><strong>Página dedicada para SEO:</strong> <code>/previsao-do-tempo</code> (com temperatura, vento, pressão atmosférica, previsão de 7 dias, guia de pesca e FAQ).</li>
+              <li><strong>Bloco Patrocinado:</strong> No final de <code>/previsao-do-tempo</code>, exibe automaticamente o que você cadastrar em <strong>Admin → Anúncios</strong> na posição <strong>Patrocinado — Previsão do Tempo</strong>.</li>
+            </ul>
+          </div>
+
+          <Badge variant="secondary">Dados Meteorológicos • Página /previsao-do-tempo • Bloco Patrocinado</Badge>
         </div>
       )
     },

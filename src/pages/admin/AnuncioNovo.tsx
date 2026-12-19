@@ -145,6 +145,7 @@ export default function AnuncioNovo() {
                 <SelectItem value="sidebar">Lateral</SelectItem>
                 <SelectItem value="calendario">Patrocinado — Calendário de Pesca</SelectItem>
                 <SelectItem value="represa">Patrocinado — Nível da Represa</SelectItem>
+                <SelectItem value="tempo">Patrocinado — Previsão do Tempo</SelectItem>
               </SelectContent>
             </Select>
           </div>

@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X, Calendar, Fish } from 'lucide-react';
+import { Menu, X, Fish } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { useTranslation } from 'react-i18next';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const { data: settings } = useSiteSettings();
   const { t, i18n } = useTranslation();
 
   const navItems = [
@@ -19,6 +17,7 @@ const Header = () => {
     { name: t('nav.pacotes'), href: '/pacotes', hash: '' },
     { name: t('nav.blog'), href: '/blog', hash: '' },
     { name: t('nav.live'), href: '/live', hash: '' },
+    { name: t('nav.tempo', 'Tempo'), href: '/previsao-do-tempo', hash: '' },
     { name: t('nav.calendario'), href: '/calendario-de-pesca', hash: '' },
     { name: t('nav.dam'), href: '/nivel-da-represa', hash: '' },
     { name: t('nav.venda'), href: '/vendas', hash: '' },
@@ -78,19 +77,6 @@ const Header = () => {
             >
               <span>{i18n.language.startsWith('pt') ? '🇺🇸 EN' : '🇧🇷 PT'}</span>
             </button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="bg-transparent border-white text-white hover:bg-white hover:text-rio-blue"
-              onClick={() => {
-                const link = settings?.reserva_button_link || 'https://wa.me/5538988320108';
-                window.open(link, '_blank', 'noopener,noreferrer');
-              }}
-            >
-              <Calendar className="h-4 w-4 mr-2" />
-              {t('buttons.reservar')}
-            </Button>
           </div>
 
           {/* Mobile menu button */}
@@ -129,19 +115,6 @@ const Header = () => {
                 >
                   <span>{i18n.language.startsWith('pt') ? '🇺🇸 English' : '🇧🇷 Português'}</span>
                 </button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="bg-transparent border-white text-white hover:bg-white hover:text-rio-blue"
-                  onClick={() => {
-                    const link = settings?.reserva_button_link || 'https://wa.me/5538988320108';
-                    window.open(link, '_blank', 'noopener,noreferrer');
-                  }}
-                >
-                  <Calendar className="h-4 w-4 mr-2" />
-                  {t('buttons.reservar')}
-                </Button>
               </div>
             </nav>
           </div>

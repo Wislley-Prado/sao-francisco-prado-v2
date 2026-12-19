@@ -212,6 +212,7 @@ const Index = () => {
               <option value="/ranchos">Ranchos para Aluguel</option>
               <option value="/pousadas">Pousadas Parceiras</option>
               <option value="/nivel-da-represa">Nível da Represa de Três Marias</option>
+              <option value="/previsao-do-tempo">Previsão do Tempo em Três Marias</option>
               <option value="/calendario-de-pesca">Calendário Lunar de Pesca</option>
               <option value="/vendas">Imóveis e Ranchos à Venda</option>
             </select>

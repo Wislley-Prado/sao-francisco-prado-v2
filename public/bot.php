@@ -243,6 +243,12 @@ if ($trimmedPath === '/') {
         $bodyHtml .= '<p><strong>Volume Útil:</strong> ' . h($vol ?: '--') . ' | <strong>Nível Cota:</strong> ' . h($niv ?: '--') . ' | <strong>Afluência:</strong> ' . h($dam['afluencia'] ?? '--') . ' m³/s | <strong>Defluência:</strong> ' . h($dam['defluencia'] ?? '--') . ' m³/s | <strong>Atualização:</strong> ' . h($dam['data_atualizacao'] ?? '') . '</p>';
     }
     $bodyHtml .= '<ul><li><a href="/pacotes">Ver Pacotes de Pesca Tudo Incluso</a></li><li><a href="/ranchos">Explorar Ranchos para Aluguel</a></li><li><a href="/calendario-de-pesca">Calendário Lunar de Pesca</a></li></ul>';
+} elseif ($trimmedPath === '/previsao-do-tempo') {
+    $title = 'Previsão do Tempo em Três Marias Hoje | Pesca Rio São Francisco - PradoAqui';
+    $description = 'Confira a previsão do tempo em Três Marias/MG e Rio São Francisco para pesca: temperatura, vento, chuva, pressão atmosférica e tendência de 7 dias.';
+    $h1 = 'Previsão do Tempo em Três Marias para Pesca';
+    $bodyHtml .= '<p>Acompanhe temperatura atual, vento, pressão atmosférica, índice de pesca e previsão de 7 dias para Três Marias e Rio São Francisco.</p>';
+    $bodyHtml .= '<ul><li><a href="/pacotes">Ver Pacotes de Pesca Tudo Incluso</a></li><li><a href="/ranchos">Explorar Ranchos para Aluguel</a></li><li><a href="/nivel-da-represa">Nível da Represa Hoje</a></li><li><a href="/calendario-de-pesca">Calendário Lunar de Pesca</a></li></ul>';
 } elseif ($trimmedPath === '/live') {
     $title = 'Transmissão ao Vivo do Rio São Francisco | PradoAqui';
     $description = 'Acompanhe a transmissão ao vivo do Rio São Francisco em Três Marias/MG, clima e nível da represa em tempo real.';
@@ -403,6 +409,7 @@ if ($status === 404) {
             <a href="/blog">Blog</a> |
             <a href="/calendario-de-pesca">Calendário de Pesca</a> |
             <a href="/nivel-da-represa">Nível da Represa</a> |
+            <a href="/previsao-do-tempo">Previsão do Tempo</a> |
             <a href="/live">Transmissão</a> |
             <a href="/sobre">Sobre</a> |
             <a href="/contato">Contato</a> |
@@ -414,13 +421,14 @@ if ($status === 404) {
         <h1><?php echo h($h1); ?></h1>
         <p><?php echo h($description); ?></p>
         <?php echo $bodyHtml; ?>
-        <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
+        <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa, previsao do tempo ou calendario lunar no PradoAqui">
             <input type="search" name="q" placeholder="Rancho, pousada ou pacote..." toolparamdescription="Termo opcional para filtrar ranchos, pousadas, pacotes ou rios" />
-            <select name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa ou calendario">
+            <select name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa, tempo ou calendario">
                 <option value="ranchos">Ranchos para Aluguel</option>
                 <option value="pousadas">Pousadas</option>
                 <option value="pacotes">Pacotes de Pesca</option>
                 <option value="represa">Nível da Represa</option>
+                <option value="tempo">Previsão do Tempo</option>
                 <option value="calendario">Calendário de Pesca</option>
             </select>
             <button type="submit">Buscar</button>
@@ -434,11 +442,11 @@ if ($status === 404) {
         function reg() {
           try {
             var execFn = async function(args) {
-              var rotas = { ranchos: '/ranchos', pousadas: '/pousadas', pacotes: '/pacotes', represa: '/nivel-da-represa', calendario: '/calendario-de-pesca', contato: '/contato' };
+              var rotas = { ranchos: '/ranchos', pousadas: '/pousadas', pacotes: '/pacotes', represa: '/nivel-da-represa', tempo: '/previsao-do-tempo', calendario: '/calendario-de-pesca', contato: '/contato' };
               return { url: 'https://pradoaqui.com.br' + (rotas[args && args.recurso ? args.recurso : 'ranchos'] || '/') };
             };
-            var desc = 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.';
-            var inSchema = { type: 'object', properties: { recurso: { type: 'string', enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato'], description: 'Secao oficial do PradoAqui a consultar.' } } };
+            var desc = 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa, previsao do tempo e calendario lunar.';
+            var inSchema = { type: 'object', properties: { recurso: { type: 'string', enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'tempo', 'calendario', 'contato'], description: 'Secao oficial do PradoAqui a consultar.' } } };
             var flatTool = {
               name: 'consultar_pradoaqui',
               title: 'Consultar links oficiais do PradoAqui',

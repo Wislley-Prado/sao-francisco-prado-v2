@@ -191,6 +191,24 @@ const templates: Template[] = [
       exemplo: 'Destaque patrocinado ao final da página da Represa',
     },
   },
+  {
+    id: 'patrocinado-tempo',
+    nome: 'Patrocinado — Previsão do Tempo',
+    descricao: 'Para afiliados, ranchos ou pacotes na página /previsao-do-tempo',
+    icon: Sparkles,
+    categoria: 'promocional',
+    config: {
+      tipo: 'card_secundario',
+      posicao: 'tempo',
+      duracao_exibicao: 10,
+      ordem: 0,
+      texto_botao: 'Ver Oferta',
+    },
+    preview: {
+      cores: 'bg-gradient-to-r from-sky-600 to-emerald-600',
+      exemplo: 'Destaque patrocinado ao final da Previsão do Tempo',
+    },
+  },
 ];
 
 const categoriaLabels: Record<string, { label: string; color: string }> = {

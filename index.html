@@ -198,6 +198,7 @@
             <a href="/blog" style="color:#fff">Blog de Pesca</a> |
             <a href="/calendario-de-pesca" style="color:#fff">Calendário Lunar de Pesca</a> |
             <a href="/nivel-da-represa" style="color:#fff">Nível da Represa de Três Marias</a> |
+            <a href="/previsao-do-tempo" style="color:#fff">Previsão do Tempo em Três Marias</a> |
             <a href="/live" style="color:#fff">Rio São Francisco ao Vivo</a> |
             <a href="/sobre" style="color:#fff">Sobre o PradoAqui</a> |
             <a href="/about" style="color:#fff">About</a> |
@@ -208,15 +209,16 @@
             <a href="/termos-de-uso" style="color:#fff">Termos de Uso</a> |
             <a href="/terms" style="color:#fff">Terms of Use</a>
           </nav>
-          <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa ou calendario lunar no PradoAqui">
+          <form action="/ranchos" method="get" toolname="buscar_pradoaqui" tooldescription="Pesquisar ranchos, pousadas, pacotes de pesca, nivel da represa, previsao do tempo ou calendario lunar no PradoAqui">
             <label for="q-input">Buscar:</label>
             <input id="q-input" type="search" name="q" placeholder="Rancho, pousada ou pacote..." toolparamdescription="Termo opcional para filtrar ranchos, pousadas, pacotes ou rios" />
             <label for="q-recurso">Seção:</label>
-            <select id="q-recurso" name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa ou calendario">
+            <select id="q-recurso" name="recurso" toolparamdescription="Secao do PradoAqui para abrir: ranchos, pousadas, pacotes, represa, tempo ou calendario">
               <option value="ranchos">Ranchos para Aluguel</option>
               <option value="pousadas">Pousadas</option>
               <option value="pacotes">Pacotes de Pesca</option>
               <option value="represa">Nível da Represa</option>
+              <option value="tempo">Previsão do Tempo</option>
               <option value="calendario">Calendário de Pesca</option>
             </select>
             <button type="submit">Buscar</button>
@@ -258,19 +260,20 @@
                 pousadas: '/pousadas',
                 pacotes: '/pacotes',
                 represa: '/nivel-da-represa',
+                tempo: '/previsao-do-tempo',
                 calendario: '/calendario-de-pesca',
                 contato: '/contato'
               };
               var key = args && args.recurso ? args.recurso : 'ranchos';
               return { url: 'https://pradoaqui.com.br' + (rotas[key] || '/') };
             };
-            var desc = 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa e calendario lunar.';
+            var desc = 'Consulta links oficiais do PradoAqui para ranchos, pousadas, pacotes, nivel da represa, previsao do tempo e calendario lunar.';
             var inSchema = {
               type: 'object',
               properties: {
                 recurso: {
                   type: 'string',
-                  enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'calendario', 'contato'],
+                  enum: ['ranchos', 'pousadas', 'pacotes', 'represa', 'tempo', 'calendario', 'contato'],
                   description: 'Secao oficial do PradoAqui a consultar.'
                 }
               }

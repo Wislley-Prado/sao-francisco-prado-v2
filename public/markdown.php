@@ -69,6 +69,7 @@ if ($path === '/') {
     echo "\n## Páginas Principais\n";
     echo "- [Calendário Lunar de Pesca]({$domain}/calendario-de-pesca)\n";
     echo "- [Nível da Represa]({$domain}/nivel-da-represa)\n";
+    echo "- [Previsão do Tempo]({$domain}/previsao-do-tempo)\n";
     echo "- [Sobre]({$domain}/sobre) | [Contato]({$domain}/contato) | [Privacidade]({$domain}/politica-privacidade) | [Termos]({$domain}/termos-de-uso)\n";
     exit;
 }
@@ -126,6 +127,7 @@ $staticDocs = [
     '/blog' => "# Blog PradoAqui\n\nDicas e guias de pesca em {$domain}/blog.\n",
     '/calendario-de-pesca' => "# Calendário Lunar de Pesca\n\nFases da lua (2025–2028) e melhores horários em {$domain}/calendario-de-pesca.\n",
     '/nivel-da-represa' => "# Nível da Represa de Três Marias Hoje\n\nCota, volume útil %, afluência e defluência CEMIG em {$domain}/nivel-da-represa.\n",
+    '/previsao-do-tempo' => "# Previsão do Tempo em Três Marias Hoje\n\nTemperatura, vento, pressão atmosférica, índice para pesca e previsão de 7 dias em {$domain}/previsao-do-tempo.\n",
     '/live' => "# Transmissão ao Vivo do Rio São Francisco\n\nAssista ao vivo em {$domain}/live.\n",
     '/sobre' => "# Sobre o PradoAqui\n\nPlataforma de hospedagem, pacotes de pesca e dados em tempo real em Três Marias/MG ({$domain}/sobre).\n",
     '/about' => "# Sobre o PradoAqui\n\nPlataforma de hospedagem, pacotes de pesca e dados em tempo real em Três Marias/MG ({$domain}/sobre).\n",

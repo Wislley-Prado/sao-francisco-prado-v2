@@ -189,6 +189,7 @@ export default function Anuncios() {
       sidebar: 'Lateral',
       calendario: 'Patrocinado (Calendário)',
       represa: 'Patrocinado (Represa)',
+      tempo: 'Patrocinado (Tempo)',
     };
     return posicoes[posicao] || posicao;
   };

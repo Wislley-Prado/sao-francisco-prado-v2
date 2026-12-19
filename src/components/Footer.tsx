@@ -122,6 +122,14 @@ const Footer = () => {
                   Nível da Represa
                 </button>
               </li>
+              <li>
+                <button 
+                  onClick={() => handleNavClick('/previsao-do-tempo', '')}
+                  className="text-gray-300 hover:text-rio-blue transition-colors bg-transparent border-none cursor-pointer"
+                >
+                  Previsão do Tempo
+                </button>
+              </li>
             </ul>
           </div>
 
