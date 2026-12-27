@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Fish, Phone, Mail, MapPin, Facebook, Instagram, Youtube, Download } from 'lucide-react';
+import { Fish, Phone, Mail, MapPin, Facebook, Instagram, Youtube, Download, ShieldCheck, Lock } from 'lucide-react';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
 import { usePWALifecycle } from '@/hooks/usePWALifecycle';
 import { useTranslation } from 'react-i18next';
@@ -216,8 +216,53 @@ const Footer = () => {
           </div>
         </div>
 
+        {/* Selos de Segurança em Estilo Vidro */}
+        <div className="border-t border-gray-800 mt-8 pt-6 flex flex-wrap items-center justify-center md:justify-end gap-4">
+          <a
+            href="https://transparencyreport.google.com/safe-browsing/search?url=https:%2F%2Fpradoaqui.com.br"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Verificar segurança do site PradoAqui no Google Safe Browsing"
+            className="estilovidro rounded-xl px-4 py-2.5 flex items-center gap-3 transition-all duration-200 hover:-translate-y-0.5"
+          >
+            <div className="w-10 h-10 rounded-lg bg-emerald-500/90 flex items-center justify-center shrink-0 shadow-inner">
+              <ShieldCheck className="w-5 h-5 text-white" />
+            </div>
+            <div className="leading-tight">
+              <div className="text-sm font-bold tracking-tight">
+                <span className="text-blue-400">G</span>
+                <span className="text-red-400">o</span>
+                <span className="text-amber-300">o</span>
+                <span className="text-blue-400">g</span>
+                <span className="text-emerald-400">l</span>
+                <span className="text-red-400">e</span>
+              </div>
+              <div className="text-[11px] font-semibold tracking-wider text-gray-200 uppercase">
+                Site Seguro
+              </div>
+            </div>
+          </a>
+
+          <div
+            className="estilovidro rounded-xl px-4 py-2.5 flex items-center gap-3 transition-all duration-200"
+            aria-label="Site 100% Seguro com Certificado SSL HTTPS"
+          >
+            <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
+              <Lock className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div className="leading-tight">
+              <div className="text-xs font-bold tracking-wide text-white uppercase">
+                Site 100% Seguro
+              </div>
+              <div className="text-[11px] font-semibold tracking-wider text-emerald-400 uppercase">
+                Certificado SSL • HTTPS
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Bottom Bar */}
-        <div className="border-t border-gray-800 mt-8 pt-8">
+        <div className="border-t border-gray-800 mt-6 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
             <div className="text-sm text-gray-400">
               {settings?.copyright_text || `© 2026 PradoAqui. ${t('footer.copyright', 'Todos os direitos reservados.')}`}
