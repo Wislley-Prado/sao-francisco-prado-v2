@@ -92,7 +92,7 @@ export const SidebarAnuncios = ({ className = '', limit = 3 }: SidebarAnunciosPr
                 <a
                     href={anuncio.link_url || '#'}
                     target="_blank"
-                    rel="noopener noreferrer"
+                    rel="sponsored noopener noreferrer"
                     onClick={() => registerClick(anuncio)}
                     className="block relative overflow-hidden rounded-xl bg-muted"
                 >
@@ -118,9 +118,9 @@ export const SidebarAnuncios = ({ className = '', limit = 3 }: SidebarAnunciosPr
 
     return (
         <div className={`space-y-4 ${className}`}>
-            <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-2">Anúncios</h3>
+            <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Patrocinado</h3>
             {anuncios.slice(0, limit).map((anuncio) => (
-                <Card key={anuncio.id} className="overflow-hidden border-none shadow-md hover:shadow-lg transition-shadow">
+                <Card key={anuncio.id} className="overflow-hidden border border-border/60 shadow-md hover:shadow-lg transition-shadow">
                     <CardContent className="p-0">
                         {renderAdContent(anuncio)}
                     </CardContent>

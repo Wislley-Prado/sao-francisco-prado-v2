@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RanchosSection from '@/components/RanchosSection';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { SITE_CONFIG } from '@/lib/constants';
 
@@ -48,6 +49,7 @@ const RanchosIndex = () => {
         
         <main className="flex-1">
           <RanchosSection />
+          <AnunciosSection posicao="ranchos" sectionTitle="Patrocinado" />
         </main>
 
         <Footer />

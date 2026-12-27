@@ -9,11 +9,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from 'sonner';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, Save, Copy } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { invalidateCacheByPrefix } from '@/lib/cacheService';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
 import { AnuncioQuickLinkPicker } from '@/components/admin/anuncio/AnuncioQuickLinkPicker';
+import { ANUNCIO_POSITIONS } from '@/lib/anuncioPositions';
 
 export default function AnuncioEditar() {
   const navigate = useNavigate();
@@ -21,6 +22,7 @@ export default function AnuncioEditar() {
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [showImovelFields, setShowImovelFields] = useState(false);
 
   const [formData, setFormData] = useState({
@@ -148,20 +150,81 @@ export default function AnuncioEditar() {
     }
   };
 
+  const handleDuplicateCurrent = async () => {
+    if (!formData.titulo || !formData.imagem_url) {
+      toast.error('Salve ou preencha título e imagem antes de duplicar');
+      return;
+    }
+
+    setDuplicating(true);
+    try {
+      const { data: created, error } = await supabase
+        .from('anuncios')
+        .insert({
+          titulo: `${formData.titulo} (Cópia)`,
+          subtitulo: formData.subtitulo || null,
+          descricao: formData.descricao || null,
+          imagem_url: formData.imagem_url,
+          link_url: formData.link_url || null,
+          texto_botao: formData.texto_botao,
+          tipo: formData.tipo,
+          posicao: formData.posicao,
+          ativo: false,
+          destaque: formData.destaque,
+          ordem: formData.ordem,
+          duracao_exibicao: formData.duracao_exibicao,
+          data_inicio: formData.data_inicio || null,
+          data_fim: formData.data_fim || null,
+          custom_html: formData.custom_html || null,
+          imovel_area: formData.imovel_area ? parseFloat(formData.imovel_area) : null,
+          imovel_unidade_area: formData.imovel_area ? formData.imovel_unidade_area : null,
+          imovel_preco: formData.imovel_preco ? parseFloat(formData.imovel_preco) : null,
+          imovel_localizacao: formData.imovel_localizacao || null,
+          visualizacoes: 0,
+          cliques: 0,
+        })
+        .select('id')
+        .single();
+
+      if (error || !created) throw error || new Error('Falha ao duplicar');
+
+      invalidateCacheByPrefix('anuncios_all');
+      queryClient.invalidateQueries({ queryKey: ['anuncios'] });
+      toast.success('Cópia criada como inativa! Escolha a nova posição e ative quando quiser.');
+      navigate(`/admin/anuncios/editar/${created.id}`);
+    } catch (error) {
+      console.error('Erro ao duplicar anúncio:', error);
+      toast.error('Erro ao duplicar anúncio');
+    } finally {
+      setDuplicating(false);
+    }
+  };
+
   if (loading) {
     return <div className="p-8">Carregando...</div>;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-4">
-        <Button variant="ghost" size="icon" onClick={() => navigate('/admin/anuncios')}>
-          <ArrowLeft className="w-4 h-4" />
-        </Button>
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Editar Anúncio</h1>
-          <p className="text-muted-foreground">Atualizar informações do anúncio</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Button variant="ghost" size="icon" onClick={() => navigate('/admin/anuncios')}>
+            <ArrowLeft className="w-4 h-4" />
+          </Button>
+          <div>
+            <h1 className="text-3xl font-bold text-foreground">Editar Anúncio</h1>
+            <p className="text-muted-foreground">Atualizar informações do anúncio</p>
+          </div>
         </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleDuplicateCurrent}
+          disabled={duplicating || saving}
+        >
+          <Copy className="w-4 h-4 mr-2" />
+          {duplicating ? 'Duplicando...' : 'Duplicar este Anúncio'}
+        </Button>
       </div>
 
       <form onSubmit={handleSubmit}>
@@ -364,13 +427,11 @@ export default function AnuncioEditar() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="topo">Topo</SelectItem>
-                    <SelectItem value="meio">Meio</SelectItem>
-                    <SelectItem value="rodape">Rodapé</SelectItem>
-                    <SelectItem value="sidebar">Lateral</SelectItem>
-                    <SelectItem value="calendario">Patrocinado — Calendário de Pesca</SelectItem>
-                    <SelectItem value="represa">Patrocinado — Nível da Represa</SelectItem>
-                    <SelectItem value="tempo">Patrocinado — Previsão do Tempo</SelectItem>
+                    {ANUNCIO_POSITIONS.map((pos) => (
+                      <SelectItem key={pos.value} value={pos.value}>
+                        {pos.label}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>

@@ -16,6 +16,7 @@ import { ArrowLeft, Save, Sparkles } from 'lucide-react';
 import { ImageUploader } from '@/components/admin/anuncio/ImageUploader';
 import { AnuncioTemplates } from '@/components/admin/anuncio/AnuncioTemplates';
 import { AnuncioQuickLinkPicker } from '@/components/admin/anuncio/AnuncioQuickLinkPicker';
+import { ANUNCIO_POSITIONS } from '@/lib/anuncioPositions';
 
 export default function AnuncioNovo() {
   const navigate = useNavigate();
@@ -139,13 +140,11 @@ export default function AnuncioNovo() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="topo">Topo</SelectItem>
-                <SelectItem value="meio">Meio</SelectItem>
-                <SelectItem value="rodape">Rodapé</SelectItem>
-                <SelectItem value="sidebar">Lateral</SelectItem>
-                <SelectItem value="calendario">Patrocinado — Calendário de Pesca</SelectItem>
-                <SelectItem value="represa">Patrocinado — Nível da Represa</SelectItem>
-                <SelectItem value="tempo">Patrocinado — Previsão do Tempo</SelectItem>
+                {ANUNCIO_POSITIONS.map((pos) => (
+                  <SelectItem key={pos.value} value={pos.value}>
+                    {pos.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>

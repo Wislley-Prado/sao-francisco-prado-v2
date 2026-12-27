@@ -4,6 +4,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ANUNCIO_POSITIONS, getAnuncioPosicaoLabel } from '@/lib/anuncioPositions';
 import { 
   Table, 
   TableBody, 
@@ -50,6 +52,7 @@ export default function Anuncios() {
   const [anuncios, setAnuncios] = useState<Anuncio[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [posicaoFilter, setPosicaoFilter] = useState('todas');
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [duplicatingId, setDuplicatingId] = useState<string | null>(null);
 
@@ -181,18 +184,7 @@ export default function Anuncios() {
     return tipos[tipo] || tipo;
   };
 
-  const getPosicaoLabel = (posicao: string) => {
-    const posicoes: Record<string, string> = {
-      topo: 'Topo',
-      meio: 'Meio',
-      rodape: 'Rodapé',
-      sidebar: 'Lateral',
-      calendario: 'Patrocinado (Calendário)',
-      represa: 'Patrocinado (Represa)',
-      tempo: 'Patrocinado (Tempo)',
-    };
-    return posicoes[posicao] || posicao;
-  };
+  const getPosicaoLabel = (posicao: string) => getAnuncioPosicaoLabel(posicao);
 
   const isAtivo = (anuncio: Anuncio) => {
     if (!anuncio.ativo) return false;
@@ -202,9 +194,11 @@ export default function Anuncios() {
     return true;
   };
 
-  const filteredAnuncios = anuncios.filter(a =>
-    a.titulo.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredAnuncios = anuncios.filter(a => {
+    const matchesSearch = a.titulo.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesPosicao = posicaoFilter === 'todas' || a.posicao === posicaoFilter;
+    return matchesSearch && matchesPosicao;
+  });
 
   const totalCliques = anuncios.reduce((acc, a) => acc + a.cliques, 0);
   const totalVisualizacoes = anuncios.reduce((acc, a) => acc + a.visualizacoes, 0);
@@ -269,12 +263,27 @@ export default function Anuncios() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <Input
-            placeholder="Buscar por título..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="max-w-md"
-          />
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Input
+              placeholder="Buscar por título..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="max-w-md"
+            />
+            <Select value={posicaoFilter} onValueChange={setPosicaoFilter}>
+              <SelectTrigger className="w-full sm:w-80">
+                <SelectValue placeholder="Filtrar por posição" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as posições</SelectItem>
+                {ANUNCIO_POSITIONS.map((pos) => (
+                  <SelectItem key={pos.value} value={pos.value}>
+                    {pos.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
 

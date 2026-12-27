@@ -17,6 +17,7 @@ import {
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -349,6 +350,8 @@ const AutorPradoAqui = () => {
               )}
             </div>
           </section>
+
+          <AnunciosSection posicao="autor" sectionTitle="Patrocinado" />
         </main>
 
         <Footer />

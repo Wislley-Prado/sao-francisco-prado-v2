@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { cachedQuery, TTL, invalidateCacheByPrefix } from '@/lib/cacheService';
 import { getRanchoTipo, HospedagemTipo } from '@/lib/ranchoCategory';
+import { SPONSORED_POSITIONS } from '@/lib/anuncioPositions';
 
 // ============= TYPES =============
 
@@ -604,7 +605,7 @@ export const useAllAnuncios = () => {
     async () => {
       const { data, error } = await supabase
         .from('anuncios')
-        .select('id, titulo, subtitulo, descricao, imagem_url, link_url, texto_botao, tipo, posicao, ativo, destaque, ordem, visualizacoes, cliques, duracao_exibicao, data_inicio, data_fim, created_at, updated_at')
+        .select('id, titulo, subtitulo, descricao, imagem_url, link_url, texto_botao, tipo, posicao, ativo, destaque, ordem, visualizacoes, cliques, duracao_exibicao, data_inicio, data_fim, custom_html, imovel_area, imovel_unidade_area, imovel_preco, imovel_localizacao, created_at, updated_at')
         .eq('ativo', true)
         .order('ordem', { ascending: true });
 
@@ -616,15 +617,29 @@ export const useAllAnuncios = () => {
 };
 
 /**
- * useAnuncios - Filtra anúncios por posição a partir da query consolidada.
+ * useAnuncios - Filtra anúncios ativos por posição (incluindo patrocinado_geral em páginas de conteúdo/blog).
  */
 export const useAnuncios = (posicao: string) => {
   const { data: allAnuncios, isLoading, error } = useAllAnuncios();
 
-  const filtered = React.useMemo(
-    () => (allAnuncios || []).filter(a => a.posicao === posicao),
-    [allAnuncios, posicao]
-  );
+  const filtered = React.useMemo(() => {
+    const now = Date.now();
+    const isSponsoredSlot = SPONSORED_POSITIONS.has(posicao);
+
+    return (allAnuncios || [])
+      .filter((a) => {
+        if (a.data_inicio && new Date(a.data_inicio).getTime() > now) return false;
+        if (a.data_fim && new Date(a.data_fim).getTime() < now) return false;
+        return a.posicao === posicao || (isSponsoredSlot && a.posicao === 'patrocinado_geral');
+      })
+      .sort((a, b) => {
+        // Anúncios específicos da página vêm antes dos globais, respeitando ordem
+        const aSpecific = a.posicao === posicao ? 0 : 1;
+        const bSpecific = b.posicao === posicao ? 0 : 1;
+        if (aSpecific !== bSpecific) return aSpecific - bSpecific;
+        return (a.ordem || 0) - (b.ordem || 0);
+      });
+  }, [allAnuncios, posicao]);
 
   return {
     data: filtered,

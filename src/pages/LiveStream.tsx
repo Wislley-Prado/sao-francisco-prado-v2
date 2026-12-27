@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import StreamPlayer from '@/components/StreamPlayer';
 import StreamInfo from '@/components/StreamInfo';
 import StreamControls from '@/components/StreamControls';
+import { AnunciosSection } from '@/components/AnunciosSection';
 import { ArrowLeft, Radio, Waves, Info, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -189,6 +190,8 @@ const LiveStream = () => {
           </div>
         </div>
       </div>
+
+      <AnunciosSection posicao="live" sectionTitle="Patrocinado" />
 
       <Footer />
     </div>

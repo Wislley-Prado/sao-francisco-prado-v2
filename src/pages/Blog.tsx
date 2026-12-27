@@ -6,13 +6,15 @@ import { Link } from 'react-router-dom';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import BlogCard from '@/components/BlogCard';
+import { AnunciosSection } from '@/components/AnunciosSection';
+import { SidebarAnuncios } from '@/components/SidebarAnuncios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Search, ChevronLeft, ChevronRight, BadgeCheck } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { useSiteSettings, useAnuncios } from '@/hooks/useOptimizedData';
 import { getAuthorProfile } from '@/lib/authorProfile';
 import { getOptimizedUrl } from '@/lib/imageUtils';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +25,8 @@ const Blog = () => {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
   const { data: siteSettings } = useSiteSettings();
+  const { data: sidebarAds = [] } = useAnuncios('sidebar');
+  const hasSidebarAds = sidebarAds.length > 0;
   const author = React.useMemo(() => getAuthorProfile(siteSettings), [siteSettings]);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
@@ -203,8 +207,8 @@ const Blog = () => {
           </div>
         </section>
 
-        {/* Posts Grid */}
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        {/* Posts Grid + Sidebar Patrocinada (Desktop quando ativa) */}
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
@@ -223,74 +227,85 @@ const Blog = () => {
               </p>
             </div>
           ) : (
-            <>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {currentPosts.map((post) => {
-                  const postTitle = (isEn && post.titulo_en) ? post.titulo_en : post.titulo;
-                  const postExcerpt = (isEn && post.resumo_en) ? post.resumo_en : (post.resumo || '');
-                  const postCategory = (isEn && post.categoria_en) ? post.categoria_en : (post.categoria || 'Geral');
-                  return (
-                    <Link key={post.id} to={`/blog/${post.slug}`}>
-                      <BlogCard
-                        post={{
-                          id: post.id,
-                          title: postTitle,
-                          excerpt: postExcerpt,
-                          author: t('labels.authorBy', 'Por PradoAqui'),
-                          authorAvatar: author.avatarUrl,
-                          date: new Date(post.data_publicacao || post.created_at).toLocaleDateString(isEn ? 'en-US' : 'pt-BR', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric'
-                          }),
-                          image: post.imagem_destaque || '/placeholder.svg',
-                          category: postCategory
-                        }}
-                      />
-                    </Link>
-                  );
-                })}
+            <div className={hasSidebarAds ? 'grid grid-cols-1 lg:grid-cols-12 gap-8 items-start' : ''}>
+              <div className={hasSidebarAds ? 'lg:col-span-8' : ''}>
+                <div className={`grid grid-cols-1 md:grid-cols-2 ${hasSidebarAds ? '' : 'lg:grid-cols-3'} gap-6`}>
+                  {currentPosts.map((post) => {
+                    const postTitle = (isEn && post.titulo_en) ? post.titulo_en : post.titulo;
+                    const postExcerpt = (isEn && post.resumo_en) ? post.resumo_en : (post.resumo || '');
+                    const postCategory = (isEn && post.categoria_en) ? post.categoria_en : (post.categoria || 'Geral');
+                    return (
+                      <Link key={post.id} to={`/blog/${post.slug}`}>
+                        <BlogCard
+                          post={{
+                            id: post.id,
+                            title: postTitle,
+                            excerpt: postExcerpt,
+                            author: t('labels.authorBy', 'Por PradoAqui'),
+                            authorAvatar: author.avatarUrl,
+                            date: new Date(post.data_publicacao || post.created_at).toLocaleDateString(isEn ? 'en-US' : 'pt-BR', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric'
+                            }),
+                            image: post.imagem_destaque || '/placeholder.svg',
+                            category: postCategory
+                          }}
+                        />
+                      </Link>
+                    );
+                  })}
+                </div>
+
+                {/* Pagination */}
+                {totalPages > 1 && (
+                  <div className="flex items-center justify-center gap-2 mt-12">
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </Button>
+
+                    <div className="flex items-center gap-1">
+                      {[...Array(totalPages)].map((_, i) => (
+                        <Button
+                          key={i}
+                          variant={currentPage === i + 1 ? "default" : "outline"}
+                          size="sm"
+                          onClick={() => setCurrentPage(i + 1)}
+                          className="min-w-[40px]"
+                        >
+                          {i + 1}
+                        </Button>
+                      ))}
+                    </div>
+
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
               </div>
 
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-12">
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                  </Button>
-
-                  <div className="flex items-center gap-1">
-                    {[...Array(totalPages)].map((_, i) => (
-                      <Button
-                        key={i}
-                        variant={currentPage === i + 1 ? "default" : "outline"}
-                        size="sm"
-                        onClick={() => setCurrentPage(i + 1)}
-                        className="min-w-[40px]"
-                      >
-                        {i + 1}
-                      </Button>
-                    ))}
-                  </div>
-
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                  >
-                    <ChevronRight className="h-4 w-4" />
-                  </Button>
-                </div>
+              {hasSidebarAds && (
+                <aside className="hidden lg:block lg:col-span-4 sticky top-24">
+                  <SidebarAnuncios limit={4} />
+                </aside>
               )}
-            </>
+            </div>
           )}
         </section>
+
+        {/* Área Patrocinado no final da listagem do Blog */}
+        <AnunciosSection posicao="blog" sectionTitle="Patrocinado" />
       </main>
 
       <Footer />

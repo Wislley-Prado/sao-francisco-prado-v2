@@ -7,10 +7,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ExternalLink, ChevronLeft, ChevronRight, MapPin, Ruler, DollarSign } from 'lucide-react';
 import { useAnuncios, Anuncio } from '@/hooks/useOptimizedData';
 import useEmblaCarousel from 'embla-carousel-react';
-import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import { getOptimizedUrl } from '@/lib/imageUtils';
+import { AnuncioPosicao } from '@/lib/anuncioPositions';
 
 interface AnunciosSectionProps {
-  posicao: 'topo' | 'meio' | 'rodape' | 'sidebar' | 'calendario' | 'represa' | 'tempo';
+  posicao: AnuncioPosicao;
   sectionTitle?: string;
 }
 
@@ -153,7 +154,7 @@ export const AnunciosSection = ({ posicao, sectionTitle }: AnunciosSectionProps)
       <a
         href={anuncio.link_url}
         target="_blank"
-        rel="noopener noreferrer"
+        rel="sponsored noopener noreferrer"
         onClick={() => registerClick(anuncio)}
         className={`absolute ${positionClasses} bg-black/40 backdrop-blur-sm text-white/80 px-2 py-0.5 rounded text-[10px] font-normal flex items-center gap-1 hover:bg-black/60 transition-colors z-20`}
       >
@@ -286,7 +287,7 @@ export const AnunciosSection = ({ posicao, sectionTitle }: AnunciosSectionProps)
                 <a
                   href={anuncio.link_url}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="sponsored noopener noreferrer"
                   onClick={() => registerClick(anuncio)}
                   className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 h-12 md:h-14 px-6 md:px-8 rounded-xl text-sm md:text-base font-bold transition-all duration-300 touch-manipulation shadow-lg hover:shadow-xl hover:scale-[1.02]"
                 >
@@ -308,18 +309,37 @@ export const AnunciosSection = ({ posicao, sectionTitle }: AnunciosSectionProps)
         <Card className="overflow-hidden hover:shadow-2xl transition-all duration-300 border-0 shadow-xl rounded-2xl bg-card">
           {/* Layout: Coluna no mobile, Flex row no tablet+ */}
           <div className="flex flex-col md:flex-row">
-            {/* Imagem - aspect ratio fixo em ambos */}
+            {/* Imagem - aspect ratio fixo e clicável para aumentar conversão */}
             <div className="relative w-full md:w-[45%] aspect-[16/9] md:aspect-[4/3] flex-shrink-0 overflow-hidden">
               {/* Tag Patrocinado na imagem */}
               {renderAnuncioTag(anuncio, 'top-left')}
 
-              <img
-                src={getOptimizedUrl(anuncio.imagem_url, 400, 70)}
-                alt={anuncio.titulo}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-              />
+              {anuncio.link_url ? (
+                <a
+                  href={anuncio.link_url}
+                  target="_blank"
+                  rel="sponsored noopener noreferrer"
+                  onClick={() => registerClick(anuncio)}
+                  className="block w-full h-full"
+                  aria-label={anuncio.titulo}
+                >
+                  <img
+                    src={getOptimizedUrl(anuncio.imagem_url, 400, 70)}
+                    alt={anuncio.titulo}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                </a>
+              ) : (
+                <img
+                  src={getOptimizedUrl(anuncio.imagem_url, 400, 70)}
+                  alt={anuncio.titulo}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                />
+              )}
 
               {hasImovelInfo && (
                 <div className="absolute bottom-3 left-3">
@@ -380,7 +400,7 @@ export const AnunciosSection = ({ posicao, sectionTitle }: AnunciosSectionProps)
                 <a
                   href={anuncio.link_url}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="sponsored noopener noreferrer"
                   onClick={() => registerClick(anuncio)}
                   className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground hover:bg-primary/90 h-10 md:h-11 px-5 md:px-6 rounded-lg text-sm font-bold transition-all duration-300 w-full md:w-fit touch-manipulation shadow-md hover:shadow-lg active:scale-[0.98]"
                 >
@@ -432,7 +452,7 @@ export const AnunciosSection = ({ posicao, sectionTitle }: AnunciosSectionProps)
                 <a
                   href={anuncio.link_url}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="sponsored noopener noreferrer"
                   onClick={() => registerClick(anuncio)}
                   className="inline-flex items-center justify-center gap-2 bg-white text-foreground hover:bg-white/90 h-12 md:h-14 px-6 md:px-8 rounded-xl text-sm md:text-base font-bold transition-all duration-300 touch-manipulation shadow-lg hover:shadow-xl hover:scale-[1.02]"
                 >

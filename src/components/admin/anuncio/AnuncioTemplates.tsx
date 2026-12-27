@@ -156,6 +156,42 @@ const templates: Template[] = [
     },
   },
   {
+    id: 'patrocinado-geral',
+    nome: 'Patrocinado — Geral (Todo o Site e Blog)',
+    descricao: 'Cadastra 1 vez e exibe em Blog, Artigos, Autor, Live, Calendário, Represa, Tempo e rodapés',
+    icon: Sparkles,
+    categoria: 'promocional',
+    config: {
+      tipo: 'card_secundario',
+      posicao: 'patrocinado_geral',
+      duracao_exibicao: 10,
+      ordem: 0,
+      texto_botao: 'Ver Oferta',
+    },
+    preview: {
+      cores: 'bg-gradient-to-r from-emerald-600 to-teal-700',
+      exemplo: 'Máxima visibilidade em todas as páginas de conteúdo e conversão',
+    },
+  },
+  {
+    id: 'patrocinado-blog-artigo',
+    nome: 'Patrocinado — Dentro dos Artigos do Blog',
+    descricao: 'Bloco exclusivo logo após o texto de cada matéria (/blog/:slug)',
+    icon: Sparkles,
+    categoria: 'promocional',
+    config: {
+      tipo: 'card_secundario',
+      posicao: 'blog_artigo',
+      duracao_exibicao: 10,
+      ordem: 0,
+      texto_botao: 'Ver Oferta',
+    },
+    preview: {
+      cores: 'bg-gradient-to-r from-indigo-600 to-blue-700',
+      exemplo: 'Alta conversão ao final da leitura do artigo',
+    },
+  },
+  {
     id: 'patrocinado-calendario',
     nome: 'Patrocinado — Calendário de Pesca',
     descricao: 'Para afiliados, ranchos ou pacotes no rodapé do Calendário',

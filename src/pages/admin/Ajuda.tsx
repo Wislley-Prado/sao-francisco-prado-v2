@@ -844,13 +844,11 @@ const Ajuda = () => {
           <div className="space-y-2">
             <h4 className="font-semibold">📍 Posicionamento:</h4>
             <ul className="list-disc list-inside space-y-1 text-sm text-muted-foreground">
-              <li><strong>Topo:</strong> Primeira seção de anúncios da Home</li>
-              <li><strong>Meio:</strong> Entre conteúdos principais da Home</li>
-              <li><strong>Rodapé:</strong> Antes do footer da Home</li>
-              <li><strong>Lateral:</strong> Barra lateral do Blog</li>
-              <li><strong>Patrocinado — Calendário de Pesca:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/calendario-de-pesca</code></li>
-              <li><strong>Patrocinado — Nível da Represa:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/nivel-da-represa</code></li>
-              <li><strong>Patrocinado — Previsão do Tempo:</strong> Bloco <em>Patrocinado</em> exclusivo no final da página <code>/previsao-do-tempo</code></li>
+              <li><strong>Patrocinado — Geral:</strong> Cadastra 1 vez e exibe automaticamente em todo o Blog (listagem, barra lateral e dentro dos artigos), Autor, Live, Calendário, Represa, Tempo e rodapé de Ranchos/Pousadas/Pacotes</li>
+              <li><strong>Patrocinado — Blog e Artigos:</strong> Posições dedicadas dentro das matérias (<code>/blog/:slug</code>), listagem do Blog (<code>/blog</code>) e <strong>Lateral</strong> (barra lateral fixa no desktop)</li>
+              <li><strong>Patrocinado — Ferramentas &amp; Páginas:</strong> Blocos dedicados em <code>/calendario-de-pesca</code>, <code>/nivel-da-represa</code>, <code>/previsao-do-tempo</code>, <code>/autor/prado-aqui</code>, <code>/live</code> e rodapé de Ranchos/Pousadas/Pacotes</li>
+              <li><strong>Topo / Meio / Rodapé:</strong> Seções da página inicial (Home)</li>
+              <li><strong>Botão Duplicar:</strong> Na lista ou dentro da tela de edição de qualquer anúncio, clique em <strong>Duplicar</strong> para copiar tudo zerando métricas e já escolher outra posição rapidamente</li>
             </ul>
           </div>
 

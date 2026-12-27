@@ -11,7 +11,9 @@ import { Separator } from '@/components/ui/separator';
 import { Calendar, ArrowLeft, Tag, BadgeCheck, ArrowRight, ExternalLink, MessageCircle } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Card, CardContent } from '@/components/ui/card';
-import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { AnunciosSection } from '@/components/AnunciosSection';
+import { SidebarAnuncios } from '@/components/SidebarAnuncios';
+import { useSiteSettings, useAnuncios } from '@/hooks/useOptimizedData';
 import { getAuthorProfile } from '@/lib/authorProfile';
 import { Skeleton } from '@/components/ui/skeleton';
 import DOMPurify from 'dompurify';
@@ -28,6 +30,8 @@ const BlogPost = () => {
   const isEn = i18n.language.startsWith('en');
   const { slug } = useParams<{ slug: string }>();
   const { data: siteSettings } = useSiteSettings();
+  const { data: sidebarAds = [] } = useAnuncios('sidebar');
+  const hasSidebarAds = sidebarAds.length > 0;
   const author = React.useMemo(() => getAuthorProfile(siteSettings), [siteSettings]);
 
   const { data: post, isLoading } = useQuery({
@@ -155,7 +159,7 @@ const BlogPost = () => {
 
       <main className="flex-1 bg-background">
         {/* Back Button */}
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <div className={`${hasSidebarAds ? 'max-w-7xl' : 'max-w-4xl'} mx-auto px-4 sm:px-6 lg:px-8 pt-8`}>
           <Button variant="ghost" asChild>
             <Link to="/blog">
               <ArrowLeft className="h-4 w-4 mr-2" />
@@ -164,7 +168,8 @@ const BlogPost = () => {
           </Button>
         </div>
 
-        <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className={`${hasSidebarAds ? 'max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start' : 'max-w-4xl'} mx-auto px-4 sm:px-6 lg:px-8 py-8`}>
+        <article className={hasSidebarAds ? 'lg:col-span-8 min-w-0' : ''}>
           {/* Category Badge */}
           {postCategory && (
             <Badge className="mb-4">{postCategory}</Badge>
@@ -237,6 +242,11 @@ const BlogPost = () => {
             postId={post.id}
             banner_midia_paga={post.banner_midia_paga as { imagem_url: string; link_url: string; data_inicio: string; data_fim: string } | undefined}
           />
+
+          {/* Bloco Patrocinado de alta conversão logo após o artigo */}
+          <div className="my-8 -mx-4 sm:mx-0">
+            <AnunciosSection posicao="blog_artigo" sectionTitle="Patrocinado" />
+          </div>
 
           {/* Auto Share Buttons - Always visible */}
           <AutoShareButtons
@@ -319,6 +329,13 @@ const BlogPost = () => {
           </Card>
 
         </article>
+
+        {hasSidebarAds && (
+          <aside className="hidden lg:block lg:col-span-4 sticky top-24">
+            <SidebarAnuncios limit={4} />
+          </aside>
+        )}
+        </div>
 
         {/* Related Posts Section */}
         <RelatedPosts
