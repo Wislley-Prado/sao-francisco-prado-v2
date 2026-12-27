@@ -261,7 +261,9 @@ if ($trimmedPath === '/') {
     $description = 'Conheça o PradoAqui (Wislley Prado), autor especialista em pesca esportiva, ranchos, pousadas e monitoramento da Represa de Três Marias/MG.';
     $h1 = 'PradoAqui — Autor e Especialista em Pesca Esportiva';
     $authorBio = 'PradoAqui (liderado por Wislley Prado em Três Marias/MG) é referência em pesca esportiva, ranchos e pousadas na beira do rio, pacotes tudo incluso e monitoramento da Represa de Três Marias e Rio São Francisco.';
+    $googleDevUrl = 'https://me.developers.google.com/u/wislley';
     $bodyHtml .= '<p>' . h($authorBio) . '</p>';
+    $bodyHtml .= '<p><a href="' . h($googleDevUrl) . '" rel="me noopener noreferrer">Perfil Google Developers (Wislley Prado)</a> | <a href="https://ranchoprado.com.br/autor/prado-aqui" rel="me noopener noreferrer">Autor no Rancho Prado</a></p>';
     $posts = supabaseGet('/rest/v1/blog_posts?publicado=eq.true&select=titulo,slug&order=data_publicacao.desc', $supabaseUrl, $supabaseKey);
     if (!empty($posts)) {
         $bodyHtml .= '<section><h2>Artigos publicados por PradoAqui</h2><ul>';
@@ -284,7 +286,7 @@ if ($trimmedPath === '/') {
             'jobTitle' => 'Especialista em Pesca Esportiva & Turismo em Três Marias/MG',
             'description' => $authorBio,
             'url' => $canonical,
-            'sameAs' => array_values(array_unique(array_merge([$domain, 'https://ranchoprado.com.br/autor/prado-aqui'], $sameAs))),
+            'sameAs' => array_values(array_unique(array_merge([$domain, 'https://ranchoprado.com.br/autor/prado-aqui', $googleDevUrl], $sameAs))),
             'worksFor' => ['@id' => $domain . '/#organization'],
         ],
     ];

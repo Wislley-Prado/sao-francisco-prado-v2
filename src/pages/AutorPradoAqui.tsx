@@ -229,6 +229,12 @@ const AutorPradoAqui = () => {
                       </a>
                     </Button>
                     <Button asChild size="sm" variant="outline" className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
+                      <a href={author.googleDevelopersUrl} target="_blank" rel="noopener noreferrer">
+                        Google Developers
+                        <ExternalLink className="w-3.5 h-3.5 ml-1.5" />
+                      </a>
+                    </Button>
+                    <Button asChild size="sm" variant="outline" className="bg-white/10 border-white/30 text-white hover:bg-white/20 hover:text-white">
                       <Link to="/pacotes">
                         <Package className="w-3.5 h-3.5 mr-1.5" />
                         Pacotes de Pesca

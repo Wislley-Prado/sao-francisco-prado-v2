@@ -22,6 +22,7 @@ export interface AuthorProfile {
   facebookUrl: string;
   tiktokUrl: string;
   whatsappUrl: string;
+  googleDevelopersUrl: string;
   sameAs: string[];
 }
 
@@ -36,12 +37,14 @@ export const getAuthorProfile = (siteSettings?: Partial<SiteSettings> | null): A
   const phoneDigits = (siteSettings?.telefone_contato || '5538988320108').replace(/\D/g, '');
   const whatsappNumber = phoneDigits.startsWith('55') ? phoneDigits : `55${phoneDigits}`;
   const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+  const googleDevelopersUrl = 'https://me.developers.google.com/u/wislley';
 
   const sameAs = Array.from(
     new Set(
       [
         SITE_CONFIG.PRODUCTION_DOMAIN,
         'https://ranchoprado.com.br/autor/prado-aqui',
+        googleDevelopersUrl,
         instagramUrl,
         youtubeUrl,
         facebookUrl,
@@ -63,6 +66,7 @@ export const getAuthorProfile = (siteSettings?: Partial<SiteSettings> | null): A
     facebookUrl,
     tiktokUrl,
     whatsappUrl,
+    googleDevelopersUrl,
     sameAs,
   };
 };
