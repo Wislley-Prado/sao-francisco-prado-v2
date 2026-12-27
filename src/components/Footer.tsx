@@ -226,6 +226,9 @@ const Footer = () => {
               <Link to="/about" aria-label="About PradoAqui" className="text-gray-300 hover:text-rio-blue transition-colors">
                 Sobre
               </Link>
+              <Link to="/autor/prado-aqui" aria-label="Autor PradoAqui" className="text-gray-300 hover:text-rio-blue transition-colors">
+                Autor (PradoAqui)
+              </Link>
               <Link to="/contact" aria-label="Contact PradoAqui" className="text-gray-300 hover:text-rio-blue transition-colors">
                 {t('labels.contact')}
               </Link>

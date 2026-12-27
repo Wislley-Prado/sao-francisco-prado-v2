@@ -4,7 +4,8 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import BlogCard from './BlogCard';
 import { BookOpen, TrendingUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useBlogPosts } from '@/hooks/useOptimizedData';
+import { useBlogPosts, useSiteSettings } from '@/hooks/useOptimizedData';
+import { getAuthorProfile } from '@/lib/authorProfile';
 
 const BlogSection = () => {
   const [api, setApi] = React.useState<CarouselApi>();
@@ -13,6 +14,8 @@ const BlogSection = () => {
 
   // Fetch recent published posts with cache
   const { data: recentPosts, isLoading } = useBlogPosts(6);
+  const { data: siteSettings } = useSiteSettings();
+  const author = React.useMemo(() => getAuthorProfile(siteSettings), [siteSettings]);
 
   React.useEffect(() => {
     if (!api) {
@@ -79,7 +82,8 @@ const BlogSection = () => {
                         id: post.id,
                         title: post.titulo,
                         excerpt: post.resumo || '',
-                        author: 'PradoAqui',
+                        author: author.name,
+                        authorAvatar: author.avatarUrl,
                         date: new Date(post.data_publicacao || post.created_at).toLocaleDateString('pt-BR', {
                           day: 'numeric',
                           month: 'short',

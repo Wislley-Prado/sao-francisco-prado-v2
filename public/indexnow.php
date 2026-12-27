@@ -56,6 +56,7 @@ if (empty($urlList)) {
         $domain . '/pacotes',
         $domain . '/vendas',
         $domain . '/blog',
+        $domain . '/autor/prado-aqui',
         $domain . '/calendario-de-pesca',
         $domain . '/nivel-da-represa',
         $domain . '/previsao-do-tempo',

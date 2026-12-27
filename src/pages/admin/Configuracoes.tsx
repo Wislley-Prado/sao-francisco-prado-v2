@@ -550,12 +550,24 @@ const Configuracoes = () => {
               Avatar do Autor (PradoAqui)
             </CardTitle>
             <CardDescription>
-              Configure a imagem do avatar que aparece nos posts do blog
+              Envie sua foto direto do computador ou celular (ou informe uma URL manualmente) para exibir nos posts do blog e na página /autor/prado-aqui
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <ImageUploader
+              label="Foto / Avatar do Autor"
+              description="Recomendado: foto quadrada (será otimizada automaticamente em até 400x400px)"
+              currentUrl={settings.autor_avatar_url}
+              bucket="configuracoes"
+              path="autor-avatar"
+              field="autor_avatar_url"
+              maxWidth={400}
+              maxHeight={400}
+              onUpdate={handleSettingsUpdate}
+              previewSize="w-16 h-16 rounded-full object-cover"
+            />
             <div className="space-y-2">
-              <Label htmlFor="autor_avatar_url">URL do Avatar</Label>
+              <Label htmlFor="autor_avatar_url">Ou cole a URL do Avatar (opcional)</Label>
               <Input
                 id="autor_avatar_url"
                 placeholder="https://exemplo.com/avatar.jpg"
@@ -563,19 +575,9 @@ const Configuracoes = () => {
                 onChange={(e) => setSettings({ ...settings, autor_avatar_url: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">
-                URL da imagem do avatar do PradoAqui (recomendado: 100x100px)
+                Você pode subir a imagem acima diretamente sem precisar colar URL
               </p>
             </div>
-            {settings.autor_avatar_url && (
-              <div className="flex items-center gap-3">
-                <img
-                  src={settings.autor_avatar_url}
-                  alt="Preview do avatar"
-                  className="w-12 h-12 rounded-full object-cover border"
-                />
-                <span className="text-sm text-muted-foreground">Preview do avatar</span>
-              </div>
-            )}
           </CardContent>
         </Card>
 

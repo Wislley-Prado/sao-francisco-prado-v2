@@ -76,6 +76,7 @@ const PropriedadeDetalhes = lazyWithRetry(() => import("./pages/PropriedadeDetal
 const CalendarioPesca = lazyWithRetry(() => import("./pages/CalendarioPesca"));
 const NivelRepresa = lazyWithRetry(() => import("./pages/NivelRepresa"));
 const PrevisaoTempo = lazyWithRetry(() => import("./pages/PrevisaoTempo"));
+const AutorPradoAqui = lazyWithRetry(() => import("./pages/AutorPradoAqui"));
 const Sobre = lazyWithRetry(() => import("./pages/Sobre"));
 const Contato = lazyWithRetry(() => import("./pages/Contato"));
 const TermosUso = lazyWithRetry(() => import("./pages/TermosUso"));
@@ -192,6 +193,7 @@ const App = () => {
                     <Route path="/calendario-de-pesca" element={<CalendarioPesca />} />
                     <Route path="/nivel-da-represa" element={<NivelRepresa />} />
                     <Route path="/previsao-do-tempo" element={<PrevisaoTempo />} />
+                    <Route path="/autor/prado-aqui" element={<AutorPradoAqui />} />
                     <Route path="/sobre" element={<Sobre />} />
                     <Route path="/about" element={<Sobre />} />
                     <Route path="/contato" element={<Contato />} />

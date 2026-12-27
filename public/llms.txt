@@ -24,6 +24,7 @@
 - [Blog de Pesca PradoAqui](https://pradoaqui.com.br/blog): Artigos, dicas técnicas de pesca esportiva, espécies e guias locais.
 
 ## Institucional e Legal
+- [Autor Oficial (PradoAqui)](https://pradoaqui.com.br/autor/prado-aqui): Perfil editorial, especialidades e lista completa de artigos publicados no blog.
 - [Sobre o PradoAqui](https://pradoaqui.com.br/sobre): Informações sobre a empresa, missão e atuação em Três Marias/MG.
 - [Contato e Reservas](https://pradoaqui.com.br/contato): Canais oficiais de atendimento por telefone, e-mail e WhatsApp.
 - [Política de Privacidade](https://pradoaqui.com.br/politica-privacidade): Regras de privacidade e tratamento de dados (LGPD).

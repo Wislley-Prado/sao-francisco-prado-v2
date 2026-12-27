@@ -254,6 +254,40 @@ if ($trimmedPath === '/') {
     $description = 'Acompanhe a transmissão ao vivo do Rio São Francisco em Três Marias/MG, clima e nível da represa em tempo real.';
     $h1 = 'Rio São Francisco ao Vivo';
     $bodyHtml .= '<p>Câmera ao vivo, temperatura da água, vento e dados da Represa de Três Marias em tempo real.</p>';
+} elseif ($trimmedPath === '/autor/prado-aqui') {
+    $canonical = $domain . '/autor/prado-aqui';
+    $ogType = 'profile';
+    $title = 'PradoAqui | Autor e Guia de Pesca no Rio São Francisco';
+    $description = 'Conheça o PradoAqui (Wislley Prado), autor especialista em pesca esportiva, ranchos, pousadas e monitoramento da Represa de Três Marias/MG.';
+    $h1 = 'PradoAqui — Autor e Especialista em Pesca Esportiva';
+    $authorBio = 'PradoAqui (liderado por Wislley Prado em Três Marias/MG) é referência em pesca esportiva, ranchos e pousadas na beira do rio, pacotes tudo incluso e monitoramento da Represa de Três Marias e Rio São Francisco.';
+    $bodyHtml .= '<p>' . h($authorBio) . '</p>';
+    $posts = supabaseGet('/rest/v1/blog_posts?publicado=eq.true&select=titulo,slug&order=data_publicacao.desc', $supabaseUrl, $supabaseKey);
+    if (!empty($posts)) {
+        $bodyHtml .= '<section><h2>Artigos publicados por PradoAqui</h2><ul>';
+        foreach ($posts as $p) {
+            $bodyHtml .= '<li><a href="/blog/' . h($p['slug']) . '">' . h($p['titulo']) . '</a></li>';
+        }
+        $bodyHtml .= '</ul></section>';
+    }
+    $extraSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'ProfilePage',
+        'url' => $canonical,
+        'name' => $title,
+        'description' => $description,
+        'mainEntity' => [
+            '@type' => 'Person',
+            '@id' => $canonical . '#person',
+            'name' => 'PradoAqui',
+            'alternateName' => ['Prado Aqui', 'Wislley Prado'],
+            'jobTitle' => 'Especialista em Pesca Esportiva & Turismo em Três Marias/MG',
+            'description' => $authorBio,
+            'url' => $canonical,
+            'sameAs' => array_values(array_unique(array_merge([$domain, 'https://ranchoprado.com.br/autor/prado-aqui'], $sameAs))),
+            'worksFor' => ['@id' => $domain . '/#organization'],
+        ],
+    ];
 } elseif ($trimmedPath === '/sobre' || $trimmedPath === '/about') {
     $canonical = $domain . '/sobre';
     $title = 'Sobre o PradoAqui | Turismo de Pesca no Rio São Francisco';
@@ -326,16 +360,16 @@ if ($trimmedPath === '/') {
         $description = cleanText($post['resumo'] ?? ($post['conteudo'] ?? ''), 160) ?: $post['titulo'];
         $h1 = $post['titulo'];
         $image = normalizeImageUrl($post['imagem_destaque'] ?? '', $defaultImage);
-        $bodyHtml .= '<article><div>' . nl2br(h(cleanText($post['conteudo'] ?? '', 5000))) . '</div></article>';
+        $bodyHtml .= '<article><p>Por <a href="/autor/prado-aqui">PradoAqui</a></p><div>' . nl2br(h(cleanText($post['conteudo'] ?? '', 5000))) . '</div></article>';
         $extraSchema = [
             '@context' => 'https://schema.org',
-            '@type' => 'Article',
+            '@type' => 'BlogPosting',
             'headline' => $post['titulo'],
             'description' => $description,
             'image' => $image,
             'mainEntityOfPage' => $canonical,
-            'author' => ['@type' => 'Organization', 'name' => 'PradoAqui'],
-            'publisher' => ['@type' => 'Organization', 'name' => 'PradoAqui'],
+            'author' => ['@type' => 'Person', '@id' => $domain . '/autor/prado-aqui#person', 'name' => 'PradoAqui', 'url' => $domain . '/autor/prado-aqui'],
+            'publisher' => ['@id' => $domain . '/#organization'],
         ];
     }
 } elseif (preg_match('/^\/venda\/([^\/]+)$/', $trimmedPath, $m)) {
@@ -407,6 +441,7 @@ if ($status === 404) {
             <a href="/pacotes">Pacotes</a> |
             <a href="/vendas">Venda</a> |
             <a href="/blog">Blog</a> |
+            <a href="/autor/prado-aqui">Autor</a> |
             <a href="/calendario-de-pesca">Calendário de Pesca</a> |
             <a href="/nivel-da-represa">Nível da Represa</a> |
             <a href="/previsao-do-tempo">Previsão do Tempo</a> |

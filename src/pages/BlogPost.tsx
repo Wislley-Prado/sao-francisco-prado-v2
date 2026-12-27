@@ -8,9 +8,11 @@ import Footer from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { Calendar, ArrowLeft, Tag } from 'lucide-react';
+import { Calendar, ArrowLeft, Tag, BadgeCheck, ArrowRight, ExternalLink, MessageCircle } from 'lucide-react';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Card, CardContent } from '@/components/ui/card';
 import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { getAuthorProfile } from '@/lib/authorProfile';
 import { Skeleton } from '@/components/ui/skeleton';
 import DOMPurify from 'dompurify';
 import { SocialShareButtons } from '@/components/blog/SocialShareButtons';
@@ -26,6 +28,7 @@ const BlogPost = () => {
   const isEn = i18n.language.startsWith('en');
   const { slug } = useParams<{ slug: string }>();
   const { data: siteSettings } = useSiteSettings();
+  const author = React.useMemo(() => getAuthorProfile(siteSettings), [siteSettings]);
 
   const { data: post, isLoading } = useQuery({
     queryKey: ['blog-post', slug],
@@ -102,6 +105,33 @@ const BlogPost = () => {
 
   // Always use production domain for sharing URLs
   const pageUrl = `${SITE_CONFIG.PRODUCTION_DOMAIN}/blog/${post.slug}`;
+  const avatarOptimized = author.avatarUrl.startsWith('http')
+    ? getOptimizedUrl(author.avatarUrl, 160, 85)
+    : author.avatarUrl;
+  const fullAvatarUrl = author.avatarUrl.startsWith('http')
+    ? author.avatarUrl
+    : `${SITE_CONFIG.PRODUCTION_DOMAIN}${author.avatarUrl}`;
+  const blogPostingSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: postTitle,
+    description: postExcerpt || postTitle,
+    image: post.imagem_destaque || SITE_CONFIG.DEFAULT_OG_IMAGE,
+    datePublished: post.data_publicacao || post.created_at,
+    dateModified: post.updated_at || post.data_publicacao || post.created_at,
+    mainEntityOfPage: pageUrl,
+    author: {
+      '@type': 'Person',
+      '@id': `${author.profileCanonicalUrl}#person`,
+      name: author.name,
+      url: author.profileCanonicalUrl,
+      image: fullAvatarUrl,
+      sameAs: author.sameAs,
+    },
+    publisher: {
+      '@id': `${SITE_CONFIG.PRODUCTION_DOMAIN}/#organization`,
+    },
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -118,6 +148,7 @@ const BlogPost = () => {
         <meta name="twitter:description" content={postExcerpt || postTitle} />
         <meta name="twitter:image" content={post.imagem_destaque || '/og-image.png'} />
         <link rel="canonical" href={pageUrl} />
+        <script type="application/ld+json">{JSON.stringify(blogPostingSchema)}</script>
       </Helmet>
 
       <Header />
@@ -156,13 +187,17 @@ const BlogPost = () => {
                 })}
               </time>
             </div>
-            <div className="flex items-center gap-2">
-              <Avatar className="h-6 w-6">
-                <AvatarImage src={siteSettings?.autor_avatar_url || undefined} alt="PradoAqui" />
-                <AvatarFallback className="text-xs">PA</AvatarFallback>
+            <Link
+              to={author.profilePath}
+              className="flex items-center gap-2 hover:text-primary transition-colors group"
+            >
+              <Avatar className="h-8 w-8 border border-border">
+                <AvatarImage src={avatarOptimized} alt={author.name} className="object-cover" />
+                <AvatarFallback className="text-xs">{author.initials}</AvatarFallback>
               </Avatar>
-              <span>PradoAqui</span>
-            </div>
+              <span className="font-medium text-foreground group-hover:text-primary">{author.name}</span>
+              <BadgeCheck className="h-4 w-4 text-rio-blue" />
+            </Link>
           </div>
 
           {/* Featured Image */}
@@ -233,6 +268,55 @@ const BlogPost = () => {
               </div>
             </>
           )}
+
+          {/* Author Bio Card */}
+          <Separator className="my-8" />
+          <Card className="bg-muted/30 border">
+            <CardContent className="p-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+              <Link to={author.profilePath} className="shrink-0">
+                <Avatar className="h-20 w-20 border-2 border-rio-blue/30 shadow-sm">
+                  <AvatarImage src={avatarOptimized} alt={author.name} className="object-cover" />
+                  <AvatarFallback className="text-lg font-bold">{author.initials}</AvatarFallback>
+                </Avatar>
+              </Link>
+              <div className="flex-1 text-center sm:text-left space-y-2">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                  <Link
+                    to={author.profilePath}
+                    className="text-lg font-bold text-foreground hover:text-rio-blue transition-colors inline-flex items-center gap-1.5"
+                  >
+                    {author.name}
+                    <BadgeCheck className="h-5 w-5 text-rio-blue" />
+                  </Link>
+                  <Badge variant="secondary" className="text-xs">
+                    Autor Verificado
+                  </Badge>
+                </div>
+                <p className="text-xs font-medium text-muted-foreground">{author.role}</p>
+                <p className="text-sm text-muted-foreground leading-relaxed">{author.shortBio}</p>
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-2">
+                  <Button asChild size="sm" variant="default" className="bg-rio-blue hover:bg-rio-blue/90">
+                    <Link to={author.profilePath}>
+                      Ver perfil e todos os artigos
+                      <ArrowRight className="w-4 h-4 ml-1.5" />
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" variant="outline">
+                    <a href={author.whatsappUrl} target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="w-4 h-4 mr-1.5" />
+                      WhatsApp
+                    </a>
+                  </Button>
+                  <Button asChild size="sm" variant="ghost">
+                    <a href={author.instagramUrl} target="_blank" rel="noopener noreferrer">
+                      Instagram
+                      <ExternalLink className="w-3.5 h-3.5 ml-1" />
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
         </article>
 

@@ -44,6 +44,7 @@ $urls = [
     ['loc' => $domain . '/pacotes', 'changefreq' => 'weekly', 'priority' => '0.9', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/vendas', 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/blog', 'changefreq' => 'daily', 'priority' => '0.8', 'lastmod' => date('Y-m-d')],
+    ['loc' => $domain . '/autor/prado-aqui', 'changefreq' => 'weekly', 'priority' => '0.7', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/calendario-de-pesca', 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/nivel-da-represa', 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d')],
     ['loc' => $domain . '/previsao-do-tempo', 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d')],

@@ -70,7 +70,7 @@ if ($path === '/') {
     echo "- [Calendário Lunar de Pesca]({$domain}/calendario-de-pesca)\n";
     echo "- [Nível da Represa]({$domain}/nivel-da-represa)\n";
     echo "- [Previsão do Tempo]({$domain}/previsao-do-tempo)\n";
-    echo "- [Sobre]({$domain}/sobre) | [Contato]({$domain}/contato) | [Privacidade]({$domain}/politica-privacidade) | [Termos]({$domain}/termos-de-uso)\n";
+    echo "- [Autor (PradoAqui)]({$domain}/autor/prado-aqui) | [Sobre]({$domain}/sobre) | [Contato]({$domain}/contato) | [Privacidade]({$domain}/politica-privacidade) | [Termos]({$domain}/termos-de-uso)\n";
     exit;
 }
 
@@ -125,6 +125,7 @@ $staticDocs = [
     '/pacotes' => "# Pacotes de Pesca Personalizados\n\nVeja os pacotes tudo incluso em {$domain}/pacotes.\n",
     '/vendas' => "# Imóveis, Lotes e Ranchos à Venda\n\nConfira as oportunidades em {$domain}/vendas.\n",
     '/blog' => "# Blog PradoAqui\n\nDicas e guias de pesca em {$domain}/blog.\n",
+    '/autor/prado-aqui' => "# PradoAqui — Autor e Especialista em Pesca Esportiva\n\nPerfil oficial, bio, especialidades e todos os artigos do blog em {$domain}/autor/prado-aqui.\n",
     '/calendario-de-pesca' => "# Calendário Lunar de Pesca\n\nFases da lua (2025–2028) e melhores horários em {$domain}/calendario-de-pesca.\n",
     '/nivel-da-represa' => "# Nível da Represa de Três Marias Hoje\n\nCota, volume útil %, afluência e defluência CEMIG em {$domain}/nivel-da-represa.\n",
     '/previsao-do-tempo' => "# Previsão do Tempo em Três Marias Hoje\n\nTemperatura, vento, pressão atmosférica, índice para pesca e previsão de 7 dias em {$domain}/previsao-do-tempo.\n",

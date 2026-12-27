@@ -9,8 +9,12 @@ import BlogCard from '@/components/BlogCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, BadgeCheck } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useSiteSettings } from '@/hooks/useOptimizedData';
+import { getAuthorProfile } from '@/lib/authorProfile';
+import { getOptimizedUrl } from '@/lib/imageUtils';
 import { useTranslation } from 'react-i18next';
 
 const POSTS_PER_PAGE = 9;
@@ -18,6 +22,8 @@ const POSTS_PER_PAGE = 9;
 const Blog = () => {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
+  const { data: siteSettings } = useSiteSettings();
+  const author = React.useMemo(() => getAuthorProfile(siteSettings), [siteSettings]);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState(1);
@@ -144,9 +150,27 @@ const Blog = () => {
           
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 drop-shadow-lg">
             <h1 className="text-4xl md:text-5xl font-bold mb-4">{t('labels.blogHeroTitle', 'Blog PradoAqui')}</h1>
-            <p className="text-lg md:text-xl opacity-90 max-w-2xl">
+            <p className="text-lg md:text-xl opacity-90 max-w-2xl mb-6">
               {t('labels.blogHeroSub', 'Dicas, novidades e informações sobre pesca no Rio São Francisco')}
             </p>
+            <Link
+              to={author.profilePath}
+              className="inline-flex items-center gap-3 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 px-4 py-2 text-sm font-medium text-white transition-colors"
+            >
+              <Avatar className="h-8 w-8 border border-white/40">
+                <AvatarImage
+                  src={author.avatarUrl.startsWith('http') ? getOptimizedUrl(author.avatarUrl, 96, 85) : author.avatarUrl}
+                  alt={author.name}
+                  className="object-cover"
+                />
+                <AvatarFallback className="text-xs bg-white text-rio-blue">{author.initials}</AvatarFallback>
+              </Avatar>
+              <span className="flex items-center gap-1.5">
+                Por {author.name}
+                <BadgeCheck className="h-4 w-4 text-sand-beige" />
+              </span>
+              <span className="text-xs opacity-80 underline">Ver perfil do autor</span>
+            </Link>
           </div>
         </section>
 
@@ -213,6 +237,7 @@ const Blog = () => {
                           title: postTitle,
                           excerpt: postExcerpt,
                           author: t('labels.authorBy', 'Por PradoAqui'),
+                          authorAvatar: author.avatarUrl,
                           date: new Date(post.data_publicacao || post.created_at).toLocaleDateString(isEn ? 'en-US' : 'pt-BR', {
                             day: 'numeric',
                             month: 'short',

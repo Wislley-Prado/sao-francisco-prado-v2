@@ -1,14 +1,16 @@
 
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Calendar, User, ArrowRight } from 'lucide-react';
-import { getOptimizedUrl, getOriginalUrl } from '@/lib/imageUtils';
+import { getOptimizedUrl } from '@/lib/imageUtils';
 
 interface BlogPost {
   id: string;
   title: string;
   excerpt: string;
   author: string;
+  authorAvatar?: string;
   date: string;
   image: string;
   category: string;
@@ -49,8 +51,19 @@ const BlogCard = ({ post }: BlogCardProps) => {
           {post.excerpt}
         </p>
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-            <User className="h-3 w-3" />
+          <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+            {post.authorAvatar ? (
+              <Avatar className="h-6 w-6 border border-border">
+                <AvatarImage
+                  src={post.authorAvatar.startsWith('http') ? getOptimizedUrl(post.authorAvatar, 96, 85) : post.authorAvatar}
+                  alt={post.author}
+                  className="object-cover"
+                />
+                <AvatarFallback className="text-[10px]">PA</AvatarFallback>
+              </Avatar>
+            ) : (
+              <User className="h-3.5 w-3.5" />
+            )}
             <span>{post.author}</span>
           </div>
           <div className="flex items-center text-rio-blue text-sm font-medium group-hover:text-sunset-orange transition-colors">
